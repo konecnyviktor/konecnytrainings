@@ -81,6 +81,8 @@ details.card[open]>summary::after{content:'▴'}
 <nav class="tabbar">
   <button class="tab" data-view="log"><span>＋</span>Log</button>
   <button class="tab" data-view="history"><span>📋</span>History</button>
+  <button class="tab" data-view="sleep"><span>🌙</span>Sleep</button>
+  <button class="tab" data-view="meditate"><span>🧘</span>Meditate</button>
   <button class="tab" data-view="stats"><span>📈</span>Stats</button>
   <button class="tab" data-view="settings"><span>⚙️</span>Settings</button>
 </nav>
@@ -106,6 +108,8 @@ function norm(d){
   d.library=d.library||{};
   d.categories=d.categories&&d.categories.length?d.categories:['Tennis','Training A'];
   d.catTypes=d.catTypes||{};
+  d.sleep=Array.isArray(d.sleep)?d.sleep:[];
+  d.meditation=Array.isArray(d.meditation)?d.meditation:[];
   if(!d.v){
     const i=d.categories.indexOf('Strength');
     if(i>=0&&!d.categories.includes('Training A')){
@@ -121,6 +125,10 @@ function norm(d){
   if(d.v<3){
     d.categories.forEach(c=>{if(d.catTypes[c]==='tennis'&&d.library[c])d.library[c]=d.library[c].filter(n=>!isShotLabel(n))});
     d.v=3;
+  }
+  if(d.v<4){
+    d.workouts.forEach(w=>{if(w.x&&w.x.sleep!=null){if(!d.sleep.some(e=>e.date===w.date))d.sleep.push({id:uid(),date:w.date,hours:w.x.sleep,quality:null,bed:'',wake:'',notes:''});delete w.x.sleep}});
+    d.v=4;
   }
   return d;
 }
@@ -147,7 +155,7 @@ const XDEF={
   run:[{k:'dist',l:'Distance (km)',t:'num'},{k:'rtype',l:'Run type',t:'sel',o:['Easy','Tempo','Intervals','Long run','Hills','Race']},{k:'surface',l:'Surface',t:'sel',o:['Road','Trail','Track','Treadmill']},{k:'hr',l:'Avg. heart rate (bpm)',t:'num'}],
   rope:[{k:'ropetype',l:'Rope type',t:'sel',o:['Speed rope','Weighted rope','Beaded rope']}]
 };
-const XCOMMON=[{k:'sleep',l:'Sleep last night (h)',t:'num'},{k:'sore',l:'Soreness / pain',t:'sel',o:['None','Light','Moderate','Painful']},{k:'place',l:'Place',t:'text'}];
+const XCOMMON=[{k:'sore',l:'Soreness / pain',t:'sel',o:['None','Light','Moderate','Painful']},{k:'place',l:'Place',t:'text'}];
 const xFields=c=>[...(XDEF[ctype(c)]||[]),...XCOMMON];
 
 function newDraft(){return {id:null,date:today(),category:db.categories[0],feeling:3,difficulty:5,duration:'',notes:'',exercises:[],x:{}}}
@@ -175,6 +183,11 @@ function isShotLabel(n){const i=n.indexOf(' – ');const st=i<0?n:n.slice(0,i);i
 const CORE=['Tennis','Training A','Training B','Training +'];
 let db=load();save();
 let setCat='';
+const newSleep=()=>({id:null,date:today(),bed:'',wake:'',hours:'',quality:null,notes:''});
+let sdraft=newSleep();
+const MTYPES=['Mindfulness','Breathing','Guided','Body scan','Visualization','Walking','Other'];
+const newMed=()=>({id:null,date:today(),minutes:'',type:'Mindfulness',before:null,after:null,notes:''});
+let mdraft=newMed();
 let tnStroke='Serve',tnVar='',dName='',detOpen=false;
 let view='log',filterCat='All',draft=newDraft(),exMetric='top',exName='';
 
@@ -182,7 +195,7 @@ function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show')
 
 function render(keepScroll){
   const y=window.scrollY;
-  $('#app').innerHTML=view==='log'?vLog():view==='history'?vHistory():view==='stats'?vStats():vSettings();
+  $('#app').innerHTML=view==='log'?vLog():view==='history'?vHistory():view==='sleep'?vSleep():view==='meditate'?vMed():view==='stats'?vStats():vSettings();
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.view===view));
   if(keepScroll)window.scrollTo(0,y);
 }
@@ -295,7 +308,7 @@ function xLine(w){
   add('kind');add('rtype');add('dist',v=>v+' km');
   const pc=paceOf(w);if(pc)p.push(fmtPace(pc)+' /km');
   add('surface');add('focus');add('ropetype');add('partner',v=>'with '+v);add('result',v=>'Result: '+v);
-  add('hr',v=>v+' bpm');add('sleep',v=>'Sleep '+v+' h');add('sore',v=>'Soreness: '+v);add('place',v=>'@ '+v);
+  add('hr',v=>v+' bpm');add('sore',v=>'Soreness: '+v);add('place',v=>'@ '+v);
   return p.join(' · ');
 }
 function filterChips(){
@@ -407,6 +420,165 @@ function vStats(){
   ${split}`;
 }
 
+/* ---------- SLEEP ---------- */
+function calcSleep(bed,wake){
+  if(!bed||!wake)return null;
+  const a=bed.split(':').map(Number),b=wake.split(':').map(Number);
+  let m=(b[0]*60+b[1])-(a[0]*60+a[1]);if(m<=0)m+=1440;
+  return +(m/60).toFixed(1);
+}
+function sleepInput(t){
+  if(t.id==='s-date')sdraft.date=t.value;
+  else if(t.id==='s-hours')sdraft.hours=t.value;
+  else if(t.id==='s-notes')sdraft.notes=t.value;
+  else if(t.id==='s-bed'||t.id==='s-wake'){
+    if(t.id==='s-bed')sdraft.bed=t.value;else sdraft.wake=t.value;
+    const h=calcSleep(sdraft.bed,sdraft.wake);
+    if(h!=null){sdraft.hours=String(h);const el=$('#s-hours');if(el)el.value=String(h)}
+  }
+}
+function saveSleep(){
+  const h=num(sdraft.hours);
+  if(h==null||h<=0||h>24){toast('Enter hours slept (or bedtime + wake-up)');return}
+  const date=sdraft.date||today();
+  const prev=db.sleep.find(e=>e.date===date);
+  const e={id:sdraft.id||(prev&&prev.id)||uid(),date,hours:h,quality:sdraft.quality,bed:sdraft.bed||'',wake:sdraft.wake||'',notes:(sdraft.notes||'').trim()};
+  db.sleep=db.sleep.filter(x=>x.id!==e.id&&x.date!==date);
+  db.sleep.push(e);save();
+  toast(prev||sdraft.id?'Sleep updated ✓':'Sleep saved ✓');
+  sdraft=newSleep();render();
+}
+function vSleep(){
+  const S=[...db.sleep].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
+  const d=sdraft;
+  const form=`<h1>Sleep</h1>
+  <div class="card"><h2>${d.id?'Edit night':'Log your sleep'}</h2>
+    <label>Date you woke up</label><input type="date" id="s-date" value="${d.date}">
+    <div class="row" style="gap:10px"><div style="flex:1"><label>Bedtime</label><input type="time" id="s-bed" value="${esc(d.bed)}"></div><div style="flex:1"><label>Wake-up</label><input type="time" id="s-wake" value="${esc(d.wake)}"></div></div>
+    <label>Hours slept</label><input inputmode="decimal" id="s-hours" value="${esc(d.hours)}" placeholder="auto from times, or type it">
+    <label>How did you sleep?</label>
+    <div class="feel">${FEEL.map((f,i)=>`<button class="${d.quality===i+1?'on':''}" data-sq="${i+1}"><span>${f}</span><small>${FEELTXT[i]}</small></button>`).join('')}</div>
+    <label>Notes</label><input id="s-notes" value="${esc(d.notes)}" placeholder="optional">
+    <button class="btn primary big" style="margin:14px 0 0" data-act="ssave">${d.id?'Save changes':'Save sleep'}</button>
+    ${d.id?'<button class="btn big" style="margin:10px 0 0" data-act="scancel">Cancel edit</button>':''}</div>`;
+  if(!S.length)return form+'<div class="card muted">Log your first night and charts will show up here.</div>';
+  const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+  const f1=v=>v==null?'–':(+v.toFixed(1))+'';
+  const last=S[S.length-1];
+  const q=S.filter(e=>e.quality!=null).map(e=>e.quality);
+  const L14=S.slice(-14);
+  const hv=L14.map(e=>e.hours);
+  const qv=S.filter(e=>e.quality!=null).slice(-14);
+  const m0=monday(new Date()),wk=[],wl=[];
+  for(let i=7;i>=0;i--){const a=new Date(m0);a.setDate(a.getDate()-i*7);const b=new Date(a);b.setDate(b.getDate()+7);
+    const v=S.filter(e=>e.date>=ymd(a)&&e.date<ymd(b)).map(e=>e.hours);wk.push(v.length?+avg(v).toFixed(1):0);wl.push(a.getDate()+'/'+(a.getMonth()+1))}
+  const tile=(v,l)=>`<div class="stat"><b>${v}</b><small>${l}</small></div>`;
+  // sleep vs training
+  const good=[],bad=[];
+  db.workouts.forEach(w=>{const e=S.find(x=>x.date===w.date);if(e)(e.hours>=7?good:bad).push(w.feeling)});
+  const sv=good.length&&bad.length
+    ?`<div class="row" style="gap:10px"><div class="stat" style="flex:1"><b>${f1(avg(good))}/5</b><small>feeling after 7+ h sleep (${good.length} workouts)</small></div><div class="stat" style="flex:1"><b>${f1(avg(bad))}/5</b><small>feeling after under 7 h (${bad.length} workouts)</small></div></div>`
+    :'<p class="muted" style="margin:0">Log sleep on the days you train and this will compare how you felt after short vs. long nights.</p>';
+  const list=[...S].reverse().slice(0,30).map(e=>`<div class="libitem" style="align-items:flex-start;padding:8px 0"><div><b>${e.date}</b> · ${f1(e.hours)} h ${e.quality!=null?FEEL[e.quality-1]:''}
+      <div class="muted" style="font-size:13px">${[e.bed&&e.wake?e.bed+' → '+e.wake:'',e.notes?esc(e.notes):''].filter(Boolean).join(' · ')}</div></div>
+      <div style="white-space:nowrap"><button class="btn small" data-act="sedit" data-id="${e.id}">Edit</button> <button class="btn small danger" data-act="sdel" data-id="${e.id}">✕</button></div></div>`).join('');
+  return form+`
+  <div class="stats" style="margin-top:14px">
+    ${tile(f1(last.hours)+' h','Last night ('+lbl(last.date)+')')}
+    ${tile(f1(avg(S.slice(-7).map(e=>e.hours)))+' h','7-night average')}
+    ${tile(f1(avg(S.slice(-30).map(e=>e.hours)))+' h','30-night average')}
+    ${tile(q.length?f1(avg(q))+'/5':'–','Average quality')}
+  </div>
+  <div class="card"><h2>Hours slept (last ${L14.length} nights)</h2>${lineChart(hv,L14.map(e=>lbl(e.date)),{min:0,max:Math.max(10,Math.ceil(Math.max(...hv)))})}</div>
+  <div class="card"><h2>Weekly average (hours)</h2>${barChart(wk,wl)}</div>
+  <div class="card"><h2>Sleep quality (last ${qv.length})</h2>${lineChart(qv.map(e=>e.quality),qv.map(e=>lbl(e.date)),{min:1,max:5})}</div>
+  <div class="card"><h2>Sleep &amp; training</h2>${sv}</div>
+  <div class="card"><h2>Recent nights</h2>${list}</div>`;
+}
+
+/* ---------- MEDITATION ---------- */
+function medInput(t){
+  if(t.id==='m-date')mdraft.date=t.value;
+  else if(t.id==='m-min')mdraft.minutes=t.value;
+  else if(t.id==='m-notes')mdraft.notes=t.value;
+  else if(t.id==='m-type')mdraft.type=t.value;
+}
+function saveMed(){
+  const m=num(mdraft.minutes);
+  if(m==null||m<=0||m>600){toast('Enter how many minutes you meditated');return}
+  const e={id:mdraft.id||uid(),date:mdraft.date||today(),minutes:m,type:mdraft.type,before:mdraft.before,after:mdraft.after,notes:(mdraft.notes||'').trim()};
+  const upd=!!mdraft.id;
+  db.meditation=db.meditation.filter(x=>x.id!==e.id);
+  db.meditation.push(e);save();
+  mdraft=newMed();render();toast(upd?'Session updated ✓':'Session saved ✓');
+}
+function streaks(dates){
+  const set=new Set(dates);
+  const day=d=>ymd(d);
+  const t=new Date();t.setHours(12,0,0,0);
+  let cur=0,c=new Date(t);
+  if(!set.has(day(c)))c.setDate(c.getDate()-1);
+  while(set.has(day(c))){cur++;c.setDate(c.getDate()-1)}
+  const sorted=[...set].sort();let best=0,run=0,prev=null;
+  sorted.forEach(ds=>{
+    if(prev){const a=new Date(prev+'T12:00:00'),b=new Date(ds+'T12:00:00');run=Math.round((b-a)/864e5)===1?run+1:1}else run=1;
+    if(run>best)best=run;prev=ds;
+  });
+  return {cur,best};
+}
+function vMed(){
+  const M=[...db.meditation].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
+  const d=mdraft;
+  const scale=(key,sel)=>`<div class="feel">${FEEL.map((f,i)=>`<button class="${sel===i+1?'on':''}" data-${key}="${i+1}"><span>${f}</span><small>${FEELTXT[i]}</small></button>`).join('')}</div>`;
+  const form=`<h1>Meditation</h1>
+  <div class="card"><h2>${d.id?'Edit session':'Log a session'}</h2>
+    <label>Date</label><input type="date" id="m-date" value="${d.date}">
+    <label>Minutes</label><input inputmode="decimal" id="m-min" value="${esc(d.minutes)}" placeholder="how long?">
+    <div class="chips" style="margin-top:8px">${[5,10,15,20,30,45].map(n=>`<button class="chip" data-mm="${n}">${n}</button>`).join('')}</div>
+    <label>Type</label><select id="m-type">${MTYPES.map(t=>`<option ${t===d.type?'selected':''}>${t}</option>`).join('')}</select>
+    <label>How did you feel before?</label>${scale('mb',d.before)}
+    <label>How did you feel after?</label>${scale('ma',d.after)}
+    <label>Notes</label><input id="m-notes" value="${esc(d.notes)}" placeholder="optional">
+    <button class="btn primary big" style="margin:14px 0 0" data-act="msave">${d.id?'Save changes':'Save session'}</button>
+    ${d.id?'<button class="btn big" style="margin:10px 0 0" data-act="mcancel">Cancel edit</button>':''}</div>`;
+  if(!M.length)return form+'<div class="card muted">Log your first session and stats will show up here.</div>';
+  const sum=a=>a.reduce((x,y)=>x+y,0);
+  const avg=a=>a.length?sum(a)/a.length:null;
+  const f1=v=>v==null?'–':(+v.toFixed(1))+'';
+  const st=streaks(M.map(e=>e.date));
+  const total=sum(M.map(e=>e.minutes));
+  const both=M.filter(e=>e.before!=null&&e.after!=null);
+  const ab=avg(both.map(e=>e.before)),aa=avg(both.map(e=>e.after));
+  // last 7 days
+  const dv=[],dl=[];
+  for(let i=6;i>=0;i--){const x=new Date();x.setDate(x.getDate()-i);const k=ymd(x);dv.push(+sum(M.filter(e=>e.date===k).map(e=>e.minutes)).toFixed(1));dl.push(x.getDate()+'/'+(x.getMonth()+1))}
+  // 8 weeks
+  const m0=monday(new Date()),wv=[],wl=[];
+  for(let i=7;i>=0;i--){const a=new Date(m0);a.setDate(a.getDate()-i*7);const b=new Date(a);b.setDate(b.getDate()+7);
+    wv.push(+sum(M.filter(e=>e.date>=ymd(a)&&e.date<ymd(b)).map(e=>e.minutes)).toFixed(1));wl.push(a.getDate()+'/'+(a.getMonth()+1))}
+  // by type
+  const bt={};M.forEach(e=>bt[e.type]=(bt[e.type]||0)+e.minutes);
+  const mx=Math.max(...Object.values(bt));
+  const tile=(v,l)=>`<div class="stat"><b>${v}</b><small>${l}</small></div>`;
+  const list=[...M].reverse().slice(0,30).map(e=>`<div class="libitem" style="align-items:flex-start;padding:8px 0"><div><b>${e.date}</b> · ${+e.minutes.toFixed(1)} min · ${esc(e.type)}
+      <div class="muted" style="font-size:13px">${[e.before!=null&&e.after!=null?FEEL[e.before-1]+' → '+FEEL[e.after-1]:'',e.notes?esc(e.notes):''].filter(Boolean).join(' · ')}</div></div>
+      <div style="white-space:nowrap"><button class="btn small" data-act="medit" data-id="${e.id}">Edit</button> <button class="btn small danger" data-act="mdel" data-id="${e.id}">✕</button></div></div>`).join('');
+  return form+`
+  <div class="stats" style="margin-top:14px">
+    ${tile(st.cur+' d','Current streak')}
+    ${tile(st.best+' d','Longest streak')}
+    ${tile(M.length,'Sessions ('+f1(total/60)+' h total)')}
+    ${tile(f1(avg(M.map(e=>e.minutes)))+' min','Average session')}
+  </div>
+  <div class="card"><h2>Minutes per day (last 7 days)</h2>${barChart(dv,dl)}</div>
+  <div class="card"><h2>Minutes per week</h2>${barChart(wv,wl)}</div>
+  <div class="card"><h2>Mood before vs. after</h2>${both.length
+    ?`<div class="row" style="gap:10px"><div class="stat" style="flex:1"><b>${f1(ab)}/5</b><small>before</small></div><div class="stat" style="flex:1"><b>${f1(aa)}/5</b><small>after (${aa-ab>=0?'+':''}${f1(aa-ab)})</small></div></div><p class="muted" style="margin:8px 0 0">Based on ${both.length} sessions where you rated both.</p>`
+    :'<p class="muted" style="margin:0">Rate how you felt before and after a session to see the difference here.</p>'}</div>
+  <div class="card"><h2>By type (minutes)</h2>${Object.entries(bt).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div style="margin:8px 0"><div class="row" style="justify-content:space-between"><span>${esc(k)}</span><span class="muted">${+v.toFixed(1)}</span></div><div class="bar-h" style="width:${100*v/mx}%"></div></div>`).join('')}</div>
+  <div class="card"><h2>Recent sessions</h2>${list}</div>`;
+}
+
 /* ---------- SETTINGS ---------- */
 function vSettings(){
   if(!db.categories.includes(setCat))setCat=db.categories[0];
@@ -416,7 +588,7 @@ function vSettings(){
     <p class="muted" style="margin-top:0">Your data lives on this phone. Export a backup now and then and save it to Files / iCloud Drive, so you never lose it.</p>
     <button class="btn big" data-act="export">⬇️ Export backup</button>
     <label>Restore from backup file</label><input type="file" id="imp" accept=".json,application/json">
-    <p class="muted">${db.workouts.length} workouts stored.</p></div>
+    <p class="muted">${db.workouts.length} workouts, ${db.sleep.length} nights of sleep and ${db.meditation.length} meditation sessions stored.</p></div>
   <div class="card"><h2>Categories</h2>
     ${db.categories.map(c=>`<div class="libitem"><span>${esc(c)} <small class="muted">${TYPENAME[ctype(c)]}</small></span>${CORE.includes(c)?'<span class="muted" title="Core category">🔒</span>':`<button class="x" data-act="rmcat" data-c="${esc(c)}">✕</button>`}</div>`).join('')}
     <button class="btn small" style="margin-top:10px" data-act="addcat">+ New category</button></div>
@@ -451,6 +623,8 @@ document.addEventListener('input',e=>{
   const t=e.target;
   if(t.dataset&&t.dataset.f){draft.exercises[t.dataset.e].sets[t.dataset.s][t.dataset.f]=t.value;return}
   if(t.dataset&&t.dataset.x){draft.x[t.dataset.x]=t.value;return}
+  if(t.id&&t.id.startsWith('s-')&&t.id!=='set-cat'){sleepInput(t);return}
+  if(t.id&&t.id.startsWith('m-')){medInput(t);return}
   if(t.id==='f-date')draft.date=t.value;
   else if(t.id==='f-dur')draft.duration=t.value;
   else if(t.id==='f-notes')draft.notes=t.value;
@@ -459,6 +633,7 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',e=>{
   const t=e.target;
   if(t.dataset&&t.dataset.x){draft.x[t.dataset.x]=t.value;return}
+  if(t.id==='m-type'){medInput(t);return}
   if(t.id==='exsel'&&t.value)addExercise(t.value);
   else if(t.id==='set-cat'){setCat=t.value;render(true)}
   else if(t.id==='tn-stroke'){tnStroke=t.value;tnVar='';render(true)}
@@ -477,6 +652,10 @@ document.addEventListener('click',e=>{
   if(d.cat!==undefined){draft.category=d.cat;const ok=new Set(xFields(d.cat).map(f=>f.k));Object.keys(draft.x).forEach(k=>{if(!ok.has(k))delete draft.x[k]});render(true);return}
   if(d.fc!==undefined){filterCat=d.fc;render(true);return}
   if(d.feel){draft.feeling=+d.feel;render(true);return}
+  if(d.mb){mdraft.before=mdraft.before===+d.mb?null:+d.mb;render(true);return}
+  if(d.ma){mdraft.after=mdraft.after===+d.ma?null:+d.ma;render(true);return}
+  if(d.mm){mdraft.minutes=d.mm;render(true);return}
+  if(d.sq){sdraft.quality=sdraft.quality===+d.sq?null:+d.sq;render(true);return}
   switch(d.act){
     case 'addcat':{
       const n=(prompt('New category name')||'').trim();
@@ -484,10 +663,18 @@ document.addEventListener('click',e=>{
       break}
     case 'addtennis':addExercise(tnVar?tnStroke+' – '+tnVar:tnStroke,true);break;
     case 'addnew':{const i=$('#exnew');addExercise(i.value);break}
-    case 'rmex':draft.exercises.splice(+d.e,1);render(true);break;
+    case 'rmex':if(confirm('Remove "'+draft.exercises[+d.e].name+'" from this workout?')){draft.exercises.splice(+d.e,1);render(true)}break;
     case 'addset':{const s=draft.exercises[+d.e].sets;const l=s[s.length-1];s.push(l?Object.assign(blank(),l,{hit:''}):blank());render(true);break}
-    case 'rmset':{const s=draft.exercises[+d.e].sets;s.splice(+d.s,1);if(!s.length)s.push(blank());render(true);break}
+    case 'rmset':{if(!confirm('Remove set '+(+d.s+1)+'?'))break;const s=draft.exercises[+d.e].sets;s.splice(+d.s,1);if(!s.length)s.push(blank());render(true);break}
     case 'save':saveWorkout();break;
+    case 'msave':saveMed();break;
+    case 'mcancel':mdraft=newMed();render();break;
+    case 'medit':{const e=db.meditation.find(x=>x.id===d.id);if(!e)break;mdraft={id:e.id,date:e.date,minutes:String(e.minutes),type:e.type,before:e.before==null?null:e.before,after:e.after==null?null:e.after,notes:e.notes||''};render();window.scrollTo(0,0);break}
+    case 'mdel':if(confirm('Delete this session?')){db.meditation=db.meditation.filter(x=>x.id!==d.id);save();render(true);toast('Deleted')}break;
+    case 'ssave':saveSleep();break;
+    case 'scancel':sdraft=newSleep();render();break;
+    case 'sedit':{const e=db.sleep.find(x=>x.id===d.id);if(!e)break;sdraft={id:e.id,date:e.date,bed:e.bed||'',wake:e.wake||'',hours:String(e.hours),quality:e.quality==null?null:e.quality,notes:e.notes||''};render();window.scrollTo(0,0);break}
+    case 'sdel':if(confirm('Delete this night?')){db.sleep=db.sleep.filter(x=>x.id!==d.id);save();render(true);toast('Deleted')}break;
     case 'cancel':draft=newDraft();render();break;
     case 'edit':{
       const w=db.workouts.find(x=>x.id===d.id);if(!w)break;
@@ -503,8 +690,8 @@ document.addEventListener('click',e=>{
       if(db.workouts.some(w=>w.category===d.c)){toast('Category is used by saved workouts');break}
       if(confirm('Remove category "'+d.c+'"?')){db.categories=db.categories.filter(c=>c!==d.c);delete db.library[d.c];delete db.catTypes[d.c];if(draft.category===d.c)draft.category=db.categories[0];if(filterCat===d.c)filterCat='All';save();render(true)}
       break}
-    case 'rmlib':db.library[d.c]=(db.library[d.c]||[]).filter(n=>n!==d.n);save();render(true);break;
-    case 'delall':if(confirm('Delete ALL workouts and exercises? This cannot be undone.')&&confirm('Really sure?')){db=norm({workouts:[],library:{},categories:[...DEFCATS]});save();draft=newDraft();filterCat='All';render();toast('All data deleted')}break;
+    case 'rmlib':if(confirm('Remove "'+d.n+'" from saved exercises?')){db.library[d.c]=(db.library[d.c]||[]).filter(n=>n!==d.n);save();render(true)}break;
+    case 'delall':if(confirm('Delete ALL workouts, sleep, meditation and exercises? This cannot be undone.')&&confirm('Really sure?')){db=norm({workouts:[],library:{},categories:[...DEFCATS]});save();draft=newDraft();filterCat='All';render();toast('All data deleted')}break;
   }
 });
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='exnew'){e.preventDefault();addExercise(e.target.value)}});
