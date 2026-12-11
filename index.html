@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0e1013">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
-<title>Training Log Konecny</title>
+<title>Training Log</title>
 <style>
 :root{--bg:#0e1013;--card:#171a21;--card2:#1f232c;--line:#2a2f3a;--text:#e8eaed;--muted:#8b93a1;--accent:#3ddc97;--danger:#ff6b6b}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -67,10 +67,16 @@ select{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),
 .bar-h{height:10px;background:var(--accent);border-radius:5px}
 .toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#fff;color:#000;padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
 .toast.show{opacity:1}
+.brand{position:absolute;top:calc(env(safe-area-inset-top) + 4px);right:14px;font-size:10px;letter-spacing:.06em;color:var(--muted);opacity:.7;pointer-events:none}
+details.card>summary{cursor:pointer;font-weight:600;font-size:17px;list-style:none}
+details.card>summary::-webkit-details-marker{display:none}
+details.card>summary::after{content:'▾';float:right;color:var(--muted)}
+details.card[open]>summary::after{content:'▴'}
 .libitem{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:4px 0;font-size:15px}
 </style>
 </head>
 <body>
+<div class="brand">Made by Konečný</div>
 <main id="app"></main>
 <nav class="tabbar">
   <button class="tab" data-view="log"><span>＋</span>Log</button>
@@ -94,14 +100,82 @@ const lbl=s=>(+s.slice(8))+'/'+(+s.slice(5,7));
 const FEEL=['😫','😕','😐','🙂','🔥'];
 const FEELTXT=['Awful','Meh','OK','Good','Great'];
 
-function load(){
-  try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.workouts)){d.library=d.library||{};d.categories=d.categories&&d.categories.length?d.categories:['Tennis','Strength'];return d}}catch(e){}
-  return {workouts:[],library:{},categories:['Tennis','Strength']};
+const DEFCATS=['Tennis','Training A','Training B','Training +','Running','Jump rope'];
+function guessType(c){return /tennis|tenis/i.test(c)?'tennis':/running|běh|\brun\b/i.test(c)?'run':/rope|švih|jump/i.test(c)?'rope':'strength'}
+function norm(d){
+  d.library=d.library||{};
+  d.categories=d.categories&&d.categories.length?d.categories:['Tennis','Training A'];
+  d.catTypes=d.catTypes||{};
+  if(!d.v){
+    const i=d.categories.indexOf('Strength');
+    if(i>=0&&!d.categories.includes('Training A')){
+      d.categories[i]='Training A';
+      if(d.library.Strength){d.library['Training A']=d.library.Strength;delete d.library.Strength}
+      if(d.catTypes.Strength){d.catTypes['Training A']=d.catTypes.Strength;delete d.catTypes.Strength}
+      d.workouts.forEach(w=>{if(w.category==='Strength')w.category='Training A'});
+    }
+    DEFCATS.forEach(c=>{if(!d.categories.includes(c))d.categories.push(c)});
+    d.v=2;
+  }
+  d.categories.forEach(c=>{if(!d.catTypes[c])d.catTypes[c]=guessType(c)});
+  if(d.v<3){
+    d.categories.forEach(c=>{if(d.catTypes[c]==='tennis'&&d.library[c])d.library[c]=d.library[c].filter(n=>!isShotLabel(n))});
+    d.v=3;
+  }
+  return d;
 }
-let db=load();
+function load(){
+  try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.workouts))return norm(d)}catch(e){}
+  return norm({workouts:[],library:{},categories:[...DEFCATS]});
+}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){toast('Could not save data!')}}
+const ctype=c=>(db.catTypes&&db.catTypes[c])||'strength';
+const isTennis=c=>ctype(c)==='tennis';
+const TYPENAME={tennis:'tennis',strength:'strength',run:'running',rope:'jump rope'};
 
-function newDraft(){return {id:null,date:today(),category:db.categories[0],feeling:3,difficulty:5,duration:'',notes:'',exercises:[]}}
+const SETF={
+  tennis:[['reps','balls'],['hit','in']],
+  strength:[['reps','reps'],['weight','kg'],['rpe','/10']],
+  rope:[['sec','sec'],['reps','jumps'],['rpe','/10']]
+};
+const SETKEYS=['reps','weight','rpe','hit','sec'];
+const blank=()=>({reps:'',weight:'',rpe:'',hit:'',sec:''});
+const ROPE=['Basic bounce','Alternate feet','Double unders','High knees','Boxer skip','Side swing','Criss-cross','Single leg','Freestyle'];
+const XDEF={
+  tennis:[{k:'kind',l:'Session type',t:'sel',o:['Practice','Lesson','Match','Tournament','Fitness']},{k:'surface',l:'Surface',t:'sel',o:['Clay','Hard','Indoor hard','Grass','Carpet']},{k:'partner',l:'Partner / coach',t:'text'},{k:'result',l:'Result (if match)',t:'text',ph:'e.g. won 6-4 6-3'}],
+  strength:[{k:'focus',l:'Focus',t:'sel',o:['Full body','Upper body','Lower body','Push','Pull','Legs','Core']}],
+  run:[{k:'dist',l:'Distance (km)',t:'num'},{k:'rtype',l:'Run type',t:'sel',o:['Easy','Tempo','Intervals','Long run','Hills','Race']},{k:'surface',l:'Surface',t:'sel',o:['Road','Trail','Track','Treadmill']},{k:'hr',l:'Avg. heart rate (bpm)',t:'num'}],
+  rope:[{k:'ropetype',l:'Rope type',t:'sel',o:['Speed rope','Weighted rope','Beaded rope']}]
+};
+const XCOMMON=[{k:'sleep',l:'Sleep last night (h)',t:'num'},{k:'sore',l:'Soreness / pain',t:'sel',o:['None','Light','Moderate','Painful']},{k:'place',l:'Place',t:'text'}];
+const xFields=c=>[...(XDEF[ctype(c)]||[]),...XCOMMON];
+
+function newDraft(){return {id:null,date:today(),category:db.categories[0],feeling:3,difficulty:5,duration:'',notes:'',exercises:[],x:{}}}
+const DIR=['Cross','Down the line','Inside-out','Inside-in','Down the middle','Short cross','Topspin','Flat','Slice','On the run','Open stance','Short ball','High ball'];
+const VOL=['Cross','Down the line','Down the middle','Low volley','High volley','Drop volley','Punch volley','Swinging volley'];
+const TENNIS={
+  'Serve':['First serve','Second serve','Flat','Slice','Kick','Wide','Body','Down the T','Deuce side','Ad side'],
+  'Forehand':DIR,
+  'Backhand':DIR,
+  'Return':['Forehand return','Backhand return','First serve return','Second serve return','Cross','Down the line','Chip','Block'],
+  'Forehand volley':VOL,
+  'Backhand volley':VOL,
+  'Half-volley':['Forehand','Backhand','Cross','Down the line'],
+  'Overhead / Smash':['Overhead','Bounce smash','Cross','Down the line','Backcourt'],
+  'Slice':['Forehand slice','Backhand slice','Cross','Down the line','Defensive'],
+  'Drop shot':['Forehand','Backhand','Cross','Down the line'],
+  'Lob':['Forehand lob','Backhand lob','Defensive','Offensive'],
+  'Approach shot':['Forehand','Backhand','Cross','Down the line'],
+  'Passing shot':['Forehand','Backhand','Cross','Down the line'],
+  'Rally':['Cross-court forehand','Cross-court backhand','Down the line','Mixed','Baseline','Short court'],
+  'Points / Match':['Practice sets','Singles match','Doubles match','Tiebreak','Point play'],
+  'Footwork / Fitness':['Footwork','Agility','Sprints','Warm-up','Cool-down']
+};
+function isShotLabel(n){const i=n.indexOf(' – ');const st=i<0?n:n.slice(0,i);if(!TENNIS[st])return false;return i<0||TENNIS[st].includes(n.slice(i+3))}
+const CORE=['Tennis','Training A','Training B','Training +'];
+let db=load();save();
+let setCat='';
+let tnStroke='Serve',tnVar='',dName='',detOpen=false;
 let view='log',filterCat='All',draft=newDraft(),exMetric='top',exName='';
 
 function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2200)}
@@ -115,59 +189,115 @@ function render(keepScroll){
 
 /* ---------- LOG ---------- */
 function exCard(e,i){
+  const f=SETF[ctype(draft.category)]||SETF.strength;
   return `<div class="ex"><div class="exh"><b>${esc(e.name)}</b><button class="x" data-act="rmex" data-e="${i}">✕</button></div>
   ${e.sets.map((s,j)=>`<div class="set"><span class="sn">${j+1}</span>
-    <input inputmode="decimal" placeholder="reps" data-e="${i}" data-s="${j}" data-f="reps" value="${esc(s.reps)}">
-    <span>×</span>
-    <input inputmode="decimal" placeholder="kg" data-e="${i}" data-s="${j}" data-f="weight" value="${esc(s.weight)}">
+    ${f.map(([k,ph])=>`<input inputmode="decimal" placeholder="${ph}" data-e="${i}" data-s="${j}" data-f="${k}" value="${esc(s[k])}">`).join('')}
     <button class="x" data-act="rmset" data-e="${i}" data-s="${j}">−</button></div>`).join('')}
   <button class="btn small" data-act="addset" data-e="${i}">+ Set</button></div>`;
 }
+function tennisPicker(){
+  const vars=TENNIS[tnStroke]||[];
+  const label=tnVar?tnStroke+' – '+tnVar:tnStroke;
+  return `<label>Pick a shot</label>
+  <select id="tn-stroke">${Object.keys(TENNIS).map(s=>`<option ${s===tnStroke?'selected':''}>${esc(s)}</option>`).join('')}</select>
+  <select id="tn-var" style="margin-top:8px"><option value="">— general —</option>${vars.map(v=>`<option ${v===tnVar?'selected':''}>${esc(v)}</option>`).join('')}</select>
+  <button class="btn primary" style="margin:8px 0 14px;width:100%" data-act="addtennis">+ Add ${esc(label)}</button>
+  <label>Or reuse one of your saved drills</label>`;
+}
+function fld(f,v){
+  v=v==null?'':v;
+  const a=`data-x="${f.k}"`;
+  const inner=f.t==='sel'
+    ?`<select ${a}><option value="">—</option>${f.o.map(o=>`<option ${o===v?'selected':''}>${esc(o)}</option>`).join('')}</select>`
+    :`<input ${a} ${f.t==='num'?'inputmode="decimal"':''} placeholder="${esc(f.ph||'optional')}" value="${esc(v)}">`;
+  return `<label>${esc(f.l)}</label>${inner}`;
+}
+function detailsCard(d){
+  const ty=ctype(d.category);
+  return `<details class="card" id="det" ${ty==='run'||detOpen?'open':''}><summary>${ty==='run'?'Run details':'More details'} <span class="muted">(optional)</span></summary>${xFields(d.category).map(f=>fld(f,d.x[f.k])).join('')}</details>`;
+}
 function vLog(){
-  const d=draft;
-  const avail=(db.library[d.category]||[]).filter(n=>!d.exercises.some(e=>e.name===n));
+  const d=draft,ty=ctype(d.category);
+  const presets=ty==='rope'?ROPE:[];
+  const avail=[...new Set([...(db.library[d.category]||[]),...presets])].filter(n=>!d.exercises.some(e=>e.name===n));
+  const hint={tennis:'Each row is one set: how many balls you hit and (optional) how many went in. Use + Set for the next series.',
+    strength:'Each set: reps × kg, then how hard it was out of 10. Leave kg empty for bodyweight.',
+    rope:'Each round: seconds, number of jumps and how hard it was out of 10.'}[ty]||'';
+  const exercises=`<div class="card"><h2>Exercises</h2>
+    ${d.exercises.map(exCard).join('')||'<p class="muted">No exercises yet. Pick a saved one or add a new one.</p>'}
+    ${ty==='tennis'?tennisPicker():''}<select id="exsel"><option value="">${ty==='tennis'?'Saved drills…':'+ Add saved exercise…'}</option>${avail.map(n=>`<option>${esc(n)}</option>`).join('')}</select>
+    <div class="row" style="margin-top:8px"><input id="exnew" placeholder="…or type your own ${ty==='tennis'?'drill':'exercise'}"><button class="btn" data-act="addnew">Add</button></div>
+    <p class="muted" style="margin:10px 0 0">${hint}</p></div>`;
   return `<h1>${d.id?'Edit workout':'New workout'}</h1>
   <div class="card"><label>Date</label><input type="date" id="f-date" value="${d.date}">
     <label>Category</label><div class="chips">${db.categories.map(c=>`<button class="chip ${c===d.category?'on':''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}<button class="chip" data-act="addcat">+ New</button></div></div>
-  <div class="card"><h2>Exercises</h2>
-    ${d.exercises.map(exCard).join('')||'<p class="muted">No exercises yet. Pick a saved one or add a new one.</p>'}
-    <select id="exsel"><option value="">+ Add saved exercise…</option>${avail.map(n=>`<option>${esc(n)}</option>`).join('')}</select>
-    <div class="row" style="margin-top:8px"><input id="exnew" placeholder="…or type a new exercise"><button class="btn" data-act="addnew">Add</button></div>
-    <p class="muted" style="margin:10px 0 0">Sets are reps × kg. Leave kg empty for bodyweight or drills.</p></div>
+  ${ty==='run'?detailsCard(d):exercises}
   <div class="card"><label>How did you feel?</label>
     <div class="feel">${FEEL.map((f,i)=>`<button class="${d.feeling===i+1?'on':''}" data-feel="${i+1}"><span>${f}</span><small>${FEELTXT[i]}</small></button>`).join('')}</div>
     <label>How hard was it? <b id="diffout">${d.difficulty}</b>/10</label><input type="range" min="1" max="10" id="f-diff" value="${d.difficulty}">
-    <label>Duration (min)</label><input type="number" inputmode="numeric" id="f-dur" value="${esc(d.duration)}" placeholder="optional">
+    <label>Duration (min)</label><input type="number" inputmode="decimal" id="f-dur" value="${esc(d.duration)}" placeholder="${ty==='run'?'needed for pace':'optional'}">
     <label>Notes</label><textarea id="f-notes" rows="3" placeholder="optional">${esc(d.notes)}</textarea></div>
+  ${ty==='run'?'':detailsCard(d)}
   <button class="btn primary big" data-act="save">${d.id?'Save changes':'Save workout'}</button>
   ${d.id?'<button class="btn big" data-act="cancel">Cancel edit</button>':''}`;
 }
 function lastSets(name){
   const ws=[...db.workouts].sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0);
-  for(const w of ws){const ex=w.exercises.find(e=>e.name===name);if(ex&&ex.sets.length)return ex.sets.map(s=>({reps:s.reps==null?'':String(s.reps),weight:s.weight==null?'':String(s.weight)}))}
-  return [{reps:'',weight:''}];
+  for(const w of ws){const ex=w.exercises.find(e=>e.name===name);if(ex&&ex.sets.length)return ex.sets.map(s=>{const o=blank();SETKEYS.forEach(k=>{o[k]=s[k]==null?'':String(s[k])});o.rpe='';o.hit='';return o})}
+  return [blank()];
 }
-function addExercise(name){
+function addExercise(name,fromPicker){
   name=name.trim();if(!name)return;
   if(draft.exercises.some(e=>e.name===name)){toast('Already in this workout');return}
   const lib=db.library[draft.category]=db.library[draft.category]||[];
-  if(!lib.includes(name)){lib.push(name);save()}
+  if(!fromPicker&&!lib.includes(name)){lib.push(name);save()}
   draft.exercises.push({name,sets:lastSets(name)});
   render(true);
 }
 function saveWorkout(){
-  const d=draft;
-  const exercises=d.exercises.map(e=>({name:e.name,sets:e.sets.map(s=>({reps:num(s.reps),weight:num(s.weight)})).filter(s=>s.reps!=null||s.weight!=null)}));
-  if(!exercises.length){toast('Add at least one exercise');return}
-  const w={id:d.id||uid(),date:d.date||today(),category:d.category,feeling:d.feeling,difficulty:d.difficulty,duration:num(d.duration),notes:d.notes.trim(),exercises};
-  const idx=db.workouts.findIndex(x=>x.id===w.id);
+  const d=draft,ty=ctype(d.category);
+  const mk=s=>{const o={};SETKEYS.forEach(k=>{o[k]=num(s[k])});if(o.rpe!=null)o.rpe=Math.min(10,Math.max(1,o.rpe));return o};
+  const exercises=ty==='run'?[]:d.exercises.map(e=>({name:e.name,sets:e.sets.map(mk).filter(s=>s.reps!=null||s.weight!=null||s.sec!=null)}));
+  const x={};
+  xFields(d.category).forEach(f=>{let v=d.x[f.k];if(v==null||String(v).trim()==='')return;if(f.t==='num'){v=num(v);if(v==null)return}else v=String(v).trim();x[f.k]=v});
+  const dur=num(d.duration);
+  if(ty==='run'){if(x.dist==null&&dur==null){toast('Enter a distance or a duration');return}}
+  else if(!exercises.length){toast('Add at least one exercise');return}
+  const w={id:d.id||uid(),date:d.date||today(),category:d.category,feeling:d.feeling,difficulty:d.difficulty,duration:dur,notes:d.notes.trim(),exercises,x};
+  const idx=db.workouts.findIndex(q=>q.id===w.id);
   if(idx>=0)db.workouts[idx]=w;else db.workouts.push(w);
-  exercises.forEach(e=>{const lib=db.library[w.category]=db.library[w.category]||[];if(!lib.includes(e.name))lib.push(e.name)});
-  save();draft=newDraft();view='history';render();window.scrollTo(0,0);toast('Saved ✓');
+  exercises.forEach(e=>{if(ty==='tennis'&&isShotLabel(e.name))return;const lib=db.library[w.category]=db.library[w.category]||[];if(!lib.includes(e.name))lib.push(e.name)});
+  save();draft=newDraft();detOpen=false;view='history';render();window.scrollTo(0,0);toast('Saved ✓');
 }
 
 /* ---------- HISTORY ---------- */
-const fmtSet=s=>s.weight!=null?`${s.reps!=null?s.reps:'?'}×${s.weight}kg`:`${s.reps} reps`;
+function fmtSet(s){
+  const h=v=>v!=null;
+  let t;
+  if(h(s.weight))t=(h(s.reps)?s.reps:'?')+'×'+s.weight+'kg';
+  else if(h(s.sec))t=(h(s.reps)?s.reps+' jumps/':'')+s.sec+'s';
+  else t=s.reps+' reps';
+  if(h(s.hit))t+=' ('+s.hit+' in)';
+  if(h(s.rpe))t+=' @'+s.rpe;
+  return t;
+}
+function fmtSets(sets){
+  const out=[];
+  sets.forEach(s=>{const t=fmtSet(s),l=out[out.length-1];if(l&&l.t===t)l.n++;else out.push({t,n:1})});
+  return out.map(o=>o.n>1?o.n+' × ('+o.t+')':o.t).join(', ');
+}
+function fmtPace(p){let m=Math.floor(p),s=Math.round((p-m)*60);if(s===60){m++;s=0}return m+':'+pad(s)}
+function paceOf(w){return w.x&&w.x.dist&&w.duration?w.duration/w.x.dist:null}
+function xLine(w){
+  const x=w.x||{},p=[];
+  const add=(k,fn)=>{if(x[k]!=null&&x[k]!=='')p.push(esc(fn?fn(x[k]):x[k]))};
+  add('kind');add('rtype');add('dist',v=>v+' km');
+  const pc=paceOf(w);if(pc)p.push(fmtPace(pc)+' /km');
+  add('surface');add('focus');add('ropetype');add('partner',v=>'with '+v);add('result',v=>'Result: '+v);
+  add('hr',v=>v+' bpm');add('sleep',v=>'Sleep '+v+' h');add('sore',v=>'Soreness: '+v);add('place',v=>'@ '+v);
+  return p.join(' · ');
+}
 function filterChips(){
   return `<div class="chips" style="margin-bottom:14px">${['All',...db.categories].map(c=>`<button class="chip ${c===filterCat?'on':''}" data-fc="${esc(c)}">${esc(c)}</button>`).join('')}</div>`;
 }
@@ -177,7 +307,8 @@ function vHistory(){
   ${ws.length?ws.map(w=>`<div class="card wk">
     <div class="top"><div><b>${w.date}</b></div><div style="font-size:24px">${FEEL[w.feeling-1]||''}</div></div>
     <div style="margin:4px 0 8px"><span class="badge">${esc(w.category)}</span><span class="badge">Difficulty ${w.difficulty}/10</span>${w.duration?`<span class="badge">${w.duration} min</span>`:''}</div>
-    ${w.exercises.map(e=>`<div class="line"><b>${esc(e.name)}</b> <span class="muted">${e.sets.map(fmtSet).join(', ')}</span></div>`).join('')}
+    ${xLine(w)?`<div class="line muted">${xLine(w)}</div>`:''}
+    ${w.exercises.map(e=>`<div class="line"><b>${esc(e.name)}</b> <span class="muted">${fmtSets(e.sets)}</span></div>`).join('')}
     ${w.notes?`<p class="muted" style="margin:8px 0 0">${esc(w.notes)}</p>`:''}
     <div class="row" style="margin-top:10px"><button class="btn small" data-act="edit" data-id="${w.id}">Edit</button><button class="btn small danger" data-act="del" data-id="${w.id}">Delete</button></div>
   </div>`).join(''):'<div class="card muted">No workouts yet. Log your first one!</div>'}`;
@@ -191,7 +322,7 @@ function lineChart(vals,labs,o){
   let lo=o.min!=null?o.min:Math.min(...vals),hi=o.max!=null?o.max:Math.max(...vals);
   if(lo===hi){lo-=1;hi+=1}
   const X=i=>L+(W-L-R)*i/(vals.length-1),Y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));
-  const g=[lo,(lo+hi)/2,hi].map(v=>`<line class="gl" x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${L-4}" y="${Y(v)+3}" text-anchor="end">${+v.toFixed(1)}</text>`).join('');
+  const g=[lo,(lo+hi)/2,hi].map(v=>`<line class="gl" x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${L-4}" y="${Y(v)+3}" text-anchor="end">${(o.fmt||(q=>+q.toFixed(1)))(v)}</text>`).join('');
   const pts=vals.map((v,i)=>X(i)+','+Y(v)).join(' ');
   const dots=vals.map((v,i)=>`<circle class="dt" cx="${X(i)}" cy="${Y(v)}" r="3"/>`).join('');
   const xl=`<text x="${L}" y="${H-6}">${labs[0]}</text><text x="${W-R}" y="${H-6}" text-anchor="end">${labs[labs.length-1]}</text>`;
@@ -207,6 +338,7 @@ function exSeries(W,name,metric){
   W.forEach(w=>{const ex=w.exercises.find(e=>e.name===name);if(!ex)return;let v=0;
     if(metric==='top')v=Math.max(0,...ex.sets.map(s=>s.weight||0));
     else if(metric==='reps')v=ex.sets.reduce((a,s)=>a+(s.reps||0),0);
+    else if(metric==='acc'){let r=0,h=0;ex.sets.forEach(s=>{if(s.hit!=null&&s.reps){r+=s.reps;h+=s.hit}});if(!r)return;v=Math.round(100*h/r)}
     else v=ex.sets.reduce((a,s)=>a+(s.reps||0)*(s.weight||0),0);
     out.push({v,l:lbl(w.date)})});
   return out;
@@ -225,8 +357,30 @@ function vStats(){
   const last=W.slice(-20);
   const names=[...new Set(W.flatMap(w=>w.exercises.map(e=>e.name)))].sort();
   if(!names.includes(exName))exName=names[0]||'';
-  const ser=exSeries(W,exName,exMetric);
-  const metricName={top:'Top weight (kg)',reps:'Total reps',vol:'Volume (reps × kg)'}[exMetric];
+  let met=exMetric,ser=exSeries(W,exName,met);
+  if(met!=='reps'&&met!=='acc'&&ser.length&&ser.every(p=>p.v===0)){met='reps';ser=exSeries(W,exName,met)}
+  const metricName={top:'Top weight (kg)',reps:'Total reps',vol:'Volume (reps × kg)',acc:'Accuracy (% in)'}[met];
+  const rNames=[...new Set(W.flatMap(w=>w.exercises.filter(e=>e.sets.some(s=>s.rpe!=null)).map(e=>e.name)))].sort();
+  if(!rNames.includes(dName))dName=rNames[0]||'';
+  const dser=[];
+  W.forEach(w=>{const ex=w.exercises.find(e=>e.name===dName);if(!ex)return;const r=ex.sets.filter(s=>s.rpe!=null).map(s=>s.rpe);if(r.length)dser.push({v:+(r.reduce((a,b)=>a+b,0)/r.length).toFixed(1),l:lbl(w.date)})});
+  const d14=dser.slice(-14);
+  const dCard='<div class="card"><h2>Exercise difficulty</h2>'+(rNames.length
+    ?`<select id="dq-ex">${rNames.map(n=>`<option ${n===dName?'selected':''}>${esc(n)}</option>`).join('')}</select>
+      <p class="muted" style="margin:10px 0 4px">${esc(dName)} · average difficulty of all sets, last ${d14.length} workouts</p>
+      ${lineChart(d14.map(p=>p.v),d14.map(p=>p.l),{min:1,max:10})}`
+    :'<p class="muted">Rate your sets (/10) when logging a strength exercise and the chart will show up here.</p>')+'</div>';
+  const R=W.filter(w=>ctype(w.category)==='run'&&w.x&&w.x.dist);
+  let runCard='';
+  if(R.length){
+    const km=[];
+    for(let i=7;i>=0;i--){const s=new Date(m0);s.setDate(s.getDate()-i*7);const e=new Date(s);e.setDate(e.getDate()+7);
+      km.push(+R.filter(w=>w.date>=ymd(s)&&w.date<ymd(e)).reduce((a,w)=>a+w.x.dist,0).toFixed(1))}
+    const P=R.filter(w=>w.duration).slice(-14);
+    runCard=`<div class="card"><h2>Running · ${+R.reduce((a,w)=>a+w.x.dist,0).toFixed(1)} km total</h2>
+      <p class="muted" style="margin:0 0 4px">Kilometres per week</p>${barChart(km,labs)}
+      <p class="muted" style="margin:14px 0 4px">Pace (min/km), last ${P.length} runs</p>${lineChart(P.map(w=>w.duration/w.x.dist),P.map(w=>lbl(w.date)),{fmt:fmtPace})}</div>`;
+  }
   let split='';
   if(filterCat==='All'){
     const c={};W.forEach(w=>c[w.category]=(c[w.category]||0)+1);
@@ -245,14 +399,18 @@ function vStats(){
   <div class="card"><h2>Difficulty (last ${last.length})</h2>${lineChart(last.map(w=>w.difficulty),last.map(w=>lbl(w.date)),{min:1,max:10})}</div>
   <div class="card"><h2>Exercise progress</h2>
     <select id="st-ex">${names.map(n=>`<option ${n===exName?'selected':''}>${esc(n)}</option>`).join('')}</select>
-    <select id="st-met" style="margin-top:8px">${[['top','Top weight (kg)'],['reps','Total reps'],['vol','Volume (reps × kg)']].map(([k,t])=>`<option value="${k}" ${k===exMetric?'selected':''}>${t}</option>`).join('')}</select>
+    <select id="st-met" style="margin-top:8px">${[['top','Top weight (kg)'],['reps','Total reps'],['vol','Volume (reps × kg)'],['acc','Accuracy (% in)']].map(([k,t])=>`<option value="${k}" ${k===exMetric?'selected':''}>${t}</option>`).join('')}</select>
     <p class="muted" style="margin:10px 0 4px">${esc(exName)} · ${metricName}</p>
     ${lineChart(ser.map(p=>p.v),ser.map(p=>p.l))}</div>
+  ${dCard}
+  ${runCard}
   ${split}`;
 }
 
 /* ---------- SETTINGS ---------- */
 function vSettings(){
+  if(!db.categories.includes(setCat))setCat=db.categories[0];
+  const sc=setCat;
   return `<h1>Settings</h1>
   <div class="card"><h2>Backup</h2>
     <p class="muted" style="margin-top:0">Your data lives on this phone. Export a backup now and then and save it to Files / iCloud Drive, so you never lose it.</p>
@@ -260,11 +418,12 @@ function vSettings(){
     <label>Restore from backup file</label><input type="file" id="imp" accept=".json,application/json">
     <p class="muted">${db.workouts.length} workouts stored.</p></div>
   <div class="card"><h2>Categories</h2>
-    ${db.categories.map(c=>`<div class="libitem"><span>${esc(c)}</span><button class="x" data-act="rmcat" data-c="${esc(c)}">✕</button></div>`).join('')}
+    ${db.categories.map(c=>`<div class="libitem"><span>${esc(c)} <small class="muted">${TYPENAME[ctype(c)]}</small></span>${CORE.includes(c)?'<span class="muted" title="Core category">🔒</span>':`<button class="x" data-act="rmcat" data-c="${esc(c)}">✕</button>`}</div>`).join('')}
     <button class="btn small" style="margin-top:10px" data-act="addcat">+ New category</button></div>
   <div class="card"><h2>Saved exercises</h2>
-    ${db.categories.map(c=>`<label>${esc(c)}</label>${(db.library[c]||[]).length?(db.library[c]||[]).map(n=>`<div class="libitem"><span>${esc(n)}</span><button class="x" data-act="rmlib" data-c="${esc(c)}" data-n="${esc(n)}">✕</button></div>`).join(''):'<p class="muted" style="margin:0">None yet.</p>'}`).join('')}
-    <p class="muted">Removing an exercise here only removes it from the pick list, not from past workouts.</p></div>
+    <select id="set-cat">${db.categories.map(c=>`<option ${c===sc?'selected':''}>${esc(c)}</option>`).join('')}</select>
+    <div style="margin-top:10px">${(db.library[sc]||[]).length?(db.library[sc]||[]).map(n=>`<div class="libitem"><span>${esc(n)}</span><button class="x" data-act="rmlib" data-c="${esc(sc)}" data-n="${esc(n)}">✕</button></div>`).join(''):'<p class="muted" style="margin:0">None yet.</p>'}</div>
+    <p class="muted">${isTennis(sc)?'Shots from the picker are not stored here, only your own drills. ':''}Removing an exercise here only removes it from the pick list, not from past workouts.</p></div>
   <div class="card"><h2>Danger zone</h2><button class="btn danger big" data-act="delall">Delete all data</button></div>`;
 }
 async function exportData(){
@@ -281,8 +440,7 @@ function importFile(f){
       const d=JSON.parse(r.result);
       if(!d||!Array.isArray(d.workouts))throw 0;
       if(!confirm(`Replace current data with this backup (${d.workouts.length} workouts)?`))return;
-      d.library=d.library||{};d.categories=d.categories&&d.categories.length?d.categories:['Tennis','Strength'];
-      db=d;save();draft=newDraft();filterCat='All';render();toast('Backup restored ✓');
+      db=norm(d);save();draft=newDraft();filterCat='All';render();toast('Backup restored ✓');
     }catch(e){toast('That file is not a valid backup')}
   };
   r.readAsText(f);
@@ -292,6 +450,7 @@ function importFile(f){
 document.addEventListener('input',e=>{
   const t=e.target;
   if(t.dataset&&t.dataset.f){draft.exercises[t.dataset.e].sets[t.dataset.s][t.dataset.f]=t.value;return}
+  if(t.dataset&&t.dataset.x){draft.x[t.dataset.x]=t.value;return}
   if(t.id==='f-date')draft.date=t.value;
   else if(t.id==='f-dur')draft.duration=t.value;
   else if(t.id==='f-notes')draft.notes=t.value;
@@ -299,44 +458,53 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',e=>{
   const t=e.target;
+  if(t.dataset&&t.dataset.x){draft.x[t.dataset.x]=t.value;return}
   if(t.id==='exsel'&&t.value)addExercise(t.value);
+  else if(t.id==='set-cat'){setCat=t.value;render(true)}
+  else if(t.id==='tn-stroke'){tnStroke=t.value;tnVar='';render(true)}
+  else if(t.id==='tn-var'){tnVar=t.value;render(true)}
   else if(t.id==='st-ex'){exName=t.value;render(true)}
+  else if(t.id==='dq-ex'){dName=t.value;render(true)}
   else if(t.id==='st-met'){exMetric=t.value;render(true)}
   else if(t.id==='imp')importFile(t.files[0]);
 });
+document.addEventListener('toggle',e=>{if(e.target&&e.target.id==='det')detOpen=e.target.open},true);
 document.addEventListener('click',e=>{
   const tab=e.target.closest('.tab');
   if(tab){view=tab.dataset.view;render();window.scrollTo(0,0);return}
   const b=e.target.closest('button');if(!b)return;
   const d=b.dataset;
-  if(d.cat!==undefined){draft.category=d.cat;render(true);return}
+  if(d.cat!==undefined){draft.category=d.cat;const ok=new Set(xFields(d.cat).map(f=>f.k));Object.keys(draft.x).forEach(k=>{if(!ok.has(k))delete draft.x[k]});render(true);return}
   if(d.fc!==undefined){filterCat=d.fc;render(true);return}
   if(d.feel){draft.feeling=+d.feel;render(true);return}
   switch(d.act){
     case 'addcat':{
       const n=(prompt('New category name')||'').trim();
-      if(n&&!db.categories.includes(n)){db.categories.push(n);draft.category=n;save();render(true)}
+      if(n&&!db.categories.includes(n)){db.categories.push(n);db.catTypes[n]={1:'tennis',2:'strength',3:'run',4:'rope'}[(prompt('Type of "'+n+'"?\n1 = Tennis (shot picker)\n2 = Strength (reps × kg)\n3 = Running\n4 = Jump rope','2')||'2').trim()]||'strength';draft.category=n;save();render(true)}
       break}
+    case 'addtennis':addExercise(tnVar?tnStroke+' – '+tnVar:tnStroke,true);break;
     case 'addnew':{const i=$('#exnew');addExercise(i.value);break}
     case 'rmex':draft.exercises.splice(+d.e,1);render(true);break;
-    case 'addset':{const s=draft.exercises[+d.e].sets;const l=s[s.length-1];s.push(l?{reps:l.reps,weight:l.weight}:{reps:'',weight:''});render(true);break}
-    case 'rmset':{const s=draft.exercises[+d.e].sets;s.splice(+d.s,1);if(!s.length)s.push({reps:'',weight:''});render(true);break}
+    case 'addset':{const s=draft.exercises[+d.e].sets;const l=s[s.length-1];s.push(l?Object.assign(blank(),l,{hit:''}):blank());render(true);break}
+    case 'rmset':{const s=draft.exercises[+d.e].sets;s.splice(+d.s,1);if(!s.length)s.push(blank());render(true);break}
     case 'save':saveWorkout();break;
     case 'cancel':draft=newDraft();render();break;
     case 'edit':{
       const w=db.workouts.find(x=>x.id===d.id);if(!w)break;
       draft={id:w.id,date:w.date,category:w.category,feeling:w.feeling,difficulty:w.difficulty,duration:w.duration==null?'':String(w.duration),notes:w.notes||'',
-        exercises:w.exercises.map(e=>({name:e.name,sets:e.sets.map(s=>({reps:s.reps==null?'':String(s.reps),weight:s.weight==null?'':String(s.weight)}))}))};
-      view='log';render();window.scrollTo(0,0);break}
+        exercises:w.exercises.map(e=>({name:e.name,sets:e.sets.map(s=>{const o=blank();SETKEYS.forEach(k=>{o[k]=s[k]==null?'':String(s[k])});return o})})),
+        x:Object.fromEntries(Object.entries(w.x||{}).map(([k,v])=>[k,String(v)]))};
+      detOpen=Object.keys(draft.x).length>0;view='log';render();window.scrollTo(0,0);break}
     case 'del':if(confirm('Delete this workout?')){db.workouts=db.workouts.filter(x=>x.id!==d.id);save();render(true);toast('Deleted')}break;
     case 'export':exportData();break;
     case 'rmcat':{
+      if(CORE.includes(d.c)){toast('Core categories cannot be removed');break}
       if(db.categories.length<2){toast('Keep at least one category');break}
       if(db.workouts.some(w=>w.category===d.c)){toast('Category is used by saved workouts');break}
-      if(confirm('Remove category "'+d.c+'"?')){db.categories=db.categories.filter(c=>c!==d.c);delete db.library[d.c];if(draft.category===d.c)draft.category=db.categories[0];if(filterCat===d.c)filterCat='All';save();render(true)}
+      if(confirm('Remove category "'+d.c+'"?')){db.categories=db.categories.filter(c=>c!==d.c);delete db.library[d.c];delete db.catTypes[d.c];if(draft.category===d.c)draft.category=db.categories[0];if(filterCat===d.c)filterCat='All';save();render(true)}
       break}
     case 'rmlib':db.library[d.c]=(db.library[d.c]||[]).filter(n=>n!==d.n);save();render(true);break;
-    case 'delall':if(confirm('Delete ALL workouts and exercises? This cannot be undone.')&&confirm('Really sure?')){db={workouts:[],library:{},categories:['Tennis','Strength']};save();draft=newDraft();filterCat='All';render();toast('All data deleted')}break;
+    case 'delall':if(confirm('Delete ALL workouts and exercises? This cannot be undone.')&&confirm('Really sure?')){db=norm({workouts:[],library:{},categories:[...DEFCATS]});save();draft=newDraft();filterCat='All';render();toast('All data deleted')}break;
   }
 });
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='exnew'){e.preventDefault();addExercise(e.target.value)}});
