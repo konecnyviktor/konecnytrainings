@@ -13,6 +13,19 @@
 <title>Training Log</title>
 <style>
 :root{--bg:#0e1013;--card:#171a21;--card2:#1f232c;--line:#2a2f3a;--text:#e8eaed;--muted:#8b93a1;--accent:#3ddc97;--danger:#ff6b6b}
+:root[data-theme="light"]{color-scheme:light;--bg:#f4f6f8;--card:#ffffff;--card2:#edf0f3;--line:#d7dde4;--text:#202630;--muted:#657080;--accent:#159b68;--danger:#d94141}
+:root[data-theme="light"] body{background:var(--bg);color:var(--text)}
+:root[data-theme="light"] .tabbar{background:rgba(255,255,255,.96)}
+:root[data-theme="light"] .feel button,:root[data-theme="light"] .feel10 button{color:var(--muted);background:var(--card2)}
+:root[data-theme="light"] .feel button.on,:root[data-theme="light"] .feel10 button.on{color:var(--text);background:#d9f3e7}
+:root[data-theme="light"] .set input{background:#fff}
+:root[data-theme="light"] .wbtn.win{background:#d9f3e7;border-color:var(--accent);color:var(--text)}
+:root[data-theme="light"] .wbtn.bad{background:#fde8e8;border-color:#e7a5a5;color:#a52b2b}
+:root[data-theme="light"] .wbtn.ok{background:var(--accent);color:#fff;border-color:var(--accent)}
+:root[data-theme="light"] .chip.on{color:#fff}
+:root[data-theme="light"] .btn.primary{color:#fff}
+:root[data-theme="light"] .toast{background:#202630;color:#fff}
+
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{background:var(--bg)}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.4 -apple-system,system-ui,"Segoe UI",sans-serif;padding-top:env(safe-area-inset-top);padding-bottom:calc(76px + env(safe-area-inset-bottom))}
@@ -41,13 +54,18 @@ select{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),
 .feel button span{display:block;font-size:24px}
 .feel button small{font-size:11px}
 .feel button.on{border-color:var(--accent);color:var(--text);background:#16322a}
+.feel10{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.feel10 button{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px 0;color:var(--muted);font-family:inherit}
+.feel10 button span{display:block;font-size:24px;line-height:1.2}
+.feel10 button small{font-size:11px}
+.feel10 button.on{border-color:var(--accent);color:var(--text);background:#16322a}
 .ex{background:var(--card2);border-radius:12px;padding:10px;margin-bottom:10px}
 .exh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
 .set{display:flex;gap:8px;align-items:center;margin-bottom:6px}
 .set .sn{width:18px;color:var(--muted);font-size:13px;text-align:center}
 .set input{background:var(--bg)}
 .tabbar{position:fixed;left:0;right:0;bottom:0;display:flex;background:rgba(23,26,33,.96);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-.tab{flex:1;background:none;border:none;color:var(--muted);padding:10px 0 8px;font-size:11px;font-family:inherit}
+.tab{flex:1;min-width:0;background:none;border:none;color:var(--muted);padding:10px 0 8px;font-size:10px;font-family:inherit}
 .tab span{display:block;font-size:21px}
 .tab.on{color:var(--accent)}
 .wk{border-left:3px solid var(--accent)}
@@ -72,10 +90,47 @@ details.card>summary{cursor:pointer;font-weight:600;font-size:17px;list-style:no
 details.card>summary::-webkit-details-marker{display:none}
 details.card>summary::after{content:'▾';float:right;color:var(--muted)}
 details.card[open]>summary::after{content:'▴'}
+.sbw{position:sticky;top:env(safe-area-inset-top);z-index:6;background:var(--bg);padding:4px 0 6px}
+.sb{width:100%;border-collapse:collapse}
+.sb th{font-size:11px;color:var(--muted);font-weight:500;padding:0 6px 4px}
+.sb td{padding:7px 6px;text-align:center;font-size:20px;font-weight:700}
+.sb td.nm{text-align:left;font-size:16px;font-weight:600;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sb td.ss{color:var(--muted)}
+.sb td.pt{color:var(--accent);font-size:26px;min-width:52px}
+.sb sup{font-size:10px;color:var(--muted)}
+.sb tr+tr td{border-top:1px solid var(--line)}
+.sbinfo{font-size:13px;color:var(--muted);margin-top:6px;display:flex;justify-content:space-between;gap:8px}
+.path{font-size:14px;color:var(--accent);min-height:20px;margin:0 0 12px;word-break:break-word}
+.wbtn{display:block;width:100%;min-height:68px;border-radius:16px;border:1px solid var(--line);background:var(--card2);color:var(--text);font-size:19px;font-weight:700;font-family:inherit;margin-bottom:10px;cursor:pointer}
+.wbtn.ok{background:var(--accent);color:#04120b;border-color:var(--accent)}
+.wbtn.win{background:#16322a;border-color:var(--accent)}
+.wbtn.bad{background:#3a1d22;border-color:#6b2c35;color:#ffb3b3}
+.wgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.wgrid .wbtn{margin-bottom:0}
+.wgrid .span2{grid-column:span 2}
+.stab{width:100%;border-collapse:collapse}
+.stab th{font-size:13px;color:var(--text);font-weight:600;padding:4px}
+.stab td{text-align:center;font-size:15px;padding:7px 4px;border-top:1px solid var(--line)}
+.stab td:first-child{text-align:left;color:var(--muted)}
 .libitem{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:4px 0;font-size:15px}
+
+/* Startup splash screen */
+#startup-splash{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;background:var(--bg);color:var(--text);opacity:1;visibility:visible;pointer-events:none;animation:splashFadeOut 2s ease-in-out .8s forwards}
+@keyframes splashFadeOut{from{opacity:1}to{opacity:0;visibility:hidden}}
+#startup-splash .splash-title{font-size:clamp(25px,6vw,36px);font-weight:800;letter-spacing:.015em;text-align:center;padding:0 20px}
+#startup-splash .splash-by{font-size:14px;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);opacity:.9}
+#startup-splash .splash-line{width:44px;height:3px;border-radius:4px;background:var(--accent);animation:splashPulse 1s ease-in-out infinite alternate}
+@keyframes splashPulse{from{transform:scaleX(.45);opacity:.45}to{transform:scaleX(1);opacity:1}}
+@media(prefers-reduced-motion:reduce){#startup-splash .splash-line{animation:none}#startup-splash{animation-duration:1.2s}}
+
 </style>
 </head>
 <body>
+<div id="startup-splash" aria-label="Training APP made by Konečný">
+  <div class="splash-title">Training APP</div>
+  <div class="splash-by">Made by Konečný</div>
+  <div class="splash-line"></div>
+</div>
 <div class="brand">Made by Konečný</div>
 <main id="app"></main>
 <nav class="tabbar">
@@ -83,6 +138,7 @@ details.card[open]>summary::after{content:'▴'}
   <button class="tab" data-view="history"><span>📋</span>History</button>
   <button class="tab" data-view="sleep"><span>🌙</span>Sleep</button>
   <button class="tab" data-view="meditate"><span>🧘</span>Meditate</button>
+  <button class="tab" data-view="match"><span>🎾</span>Match</button>
   <button class="tab" data-view="stats"><span>📈</span>Stats</button>
   <button class="tab" data-view="settings"><span>⚙️</span>Settings</button>
 </nav>
@@ -99,8 +155,11 @@ const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const today=()=>ymd(new Date());
 const monday=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
 const lbl=s=>(+s.slice(8))+'/'+(+s.slice(5,7));
-const FEEL=['😫','😕','😐','🙂','🔥'];
-const FEELTXT=['Awful','Meh','OK','Good','Great'];
+const FEEL=['😭','😫','😣','😕','😐','🙂','😊','😄','😁','🤩'];
+const FEELTXT=['Terrible','Awful','Bad','Poor','Meh','OK','Good','Great','Amazing','Perfect'];
+function feelPick(key,sel){
+  return `<div class="feel10">${FEEL.map((f,i)=>`<button class="${sel===i+1?'on':''}" data-${key}="${i+1}"><span>${f}</span><small>${i+1}</small></button>`).join('')}</div>`+(sel?`<div class="muted" style="text-align:center;margin-top:8px">${sel} – ${FEELTXT[sel-1]}</div>`:'');
+}
 
 const DEFCATS=['Tennis','Training A','Training B','Training +','Running','Jump rope'];
 function guessType(c){return /tennis|tenis/i.test(c)?'tennis':/running|běh|\brun\b/i.test(c)?'run':/rope|švih|jump/i.test(c)?'rope':'strength'}
@@ -110,6 +169,8 @@ function norm(d){
   d.catTypes=d.catTypes||{};
   d.sleep=Array.isArray(d.sleep)?d.sleep:[];
   d.meditation=Array.isArray(d.meditation)?d.meditation:[];
+  d.matches=Array.isArray(d.matches)?d.matches:[];
+  d.liveMatch=d.liveMatch||null;
   if(!d.v){
     const i=d.categories.indexOf('Strength');
     if(i>=0&&!d.categories.includes('Training A')){
@@ -129,6 +190,12 @@ function norm(d){
   if(d.v<4){
     d.workouts.forEach(w=>{if(w.x&&w.x.sleep!=null){if(!d.sleep.some(e=>e.date===w.date))d.sleep.push({id:uid(),date:w.date,hours:w.x.sleep,quality:null,bed:'',wake:'',notes:''});delete w.x.sleep}});
     d.v=4;
+  }
+  if(d.v<5){
+    d.workouts.forEach(w=>{if(w.feeling>=1&&w.feeling<=5)w.feeling*=2});
+    d.sleep.forEach(e=>{if(e.quality!=null)e.quality*=2});
+    d.meditation.forEach(e=>{if(e.before!=null)e.before*=2;if(e.after!=null)e.after*=2});
+    d.v=5;
   }
   return d;
 }
@@ -158,7 +225,7 @@ const XDEF={
 const XCOMMON=[{k:'sore',l:'Soreness / pain',t:'sel',o:['None','Light','Moderate','Painful']},{k:'place',l:'Place',t:'text'}];
 const xFields=c=>[...(XDEF[ctype(c)]||[]),...XCOMMON];
 
-function newDraft(){return {id:null,date:today(),category:db.categories[0],feeling:3,difficulty:5,duration:'',notes:'',exercises:[],x:{}}}
+function newDraft(){return {id:null,date:today(),category:db.categories[0],feeling:6,difficulty:5,duration:'',notes:'',exercises:[],x:{}}}
 const DIR=['Cross','Down the line','Inside-out','Inside-in','Down the middle','Short cross','Topspin','Flat','Slice','On the run','Open stance','Short ball','High ball'];
 const VOL=['Cross','Down the line','Down the middle','Low volley','High volley','Drop volley','Punch volley','Swinging volley'];
 const TENNIS={
@@ -191,11 +258,71 @@ let mdraft=newMed();
 let tnStroke='Serve',tnVar='',dName='',detOpen=false;
 let view='log',filterCat='All',draft=newDraft(),exMetric='top',exName='';
 
-function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2200)}
+function toast(t){const el=$('#toast');el.textContent=tr(t);el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2200)}
+
+
+const LANG_KEY='trainlog_language';
+let lang=localStorage.getItem(LANG_KEY)==='cs'?'cs':'en';
+
+const THEME_KEY='trainlog_theme';
+let theme=localStorage.getItem(THEME_KEY)==='light'?'light':'dark';
+function applyTheme(){
+  document.documentElement.dataset.theme=theme;
+  const meta=document.querySelector('meta[name="theme-color"]');
+  if(meta)meta.setAttribute('content',theme==='light'?'#f4f6f8':'#0e1013');
+}
+applyTheme();
+
+const CS={
+'Log':'Záznam','History':'Historie','Sleep':'Spánek','Meditate':'Meditace','Match':'Zápas','Stats':'Statistiky','Settings':'Nastavení',
+'New workout':'Nový trénink','Edit workout':'Upravit trénink','Exercises':'Cviky','No exercises yet. Pick a saved one or add a new one.':'Zatím žádné cviky. Vyber uložený cvik nebo přidej nový.',
+'Pick a shot':'Vyber úder','Or reuse one of your saved drills':'Nebo použij uložené cvičení','Saved drills…':'Uložená cvičení…','+ Add saved exercise…':'+ Přidat uložený cvik…',
+'Add':'Přidat','+ Set':'+ Série','Date':'Datum','Category':'Kategorie','+ New':'+ Nová','How did you feel?':'Jak ses cítil?','How hard was it?':'Jak náročné to bylo?','Duration (min)':'Délka (min)','Notes':'Poznámky','optional':'nepovinné',
+'Save workout':'Uložit trénink','Save changes':'Uložit změny','Cancel':'Zrušit','History':'Historie','All':'Vše','No workouts yet. Log your first one!':'Zatím žádné tréninky. Zapiš svůj první!',
+'Edit':'Upravit','Delete':'Smazat','Difficulty':'Náročnost','This week':'Tento týden','Total workouts':'Tréninků celkem','Avg. feeling':'Průměrný pocit','Avg. difficulty':'Průměrná náročnost',
+'Workouts per week':'Tréninky za týden','Feeling (last':'Pocit (posledních','Difficulty (last':'Náročnost (posledních','Exercise progress':'Pokrok ve cviku','Top weight (kg)':'Nejvyšší váha (kg)','Total reps':'Opakování celkem','Volume (reps × kg)':'Objem (opakování × kg)','Accuracy (% in)':'Úspěšnost (% dovnitř)',
+'Exercise difficulty':'Náročnost cviku','Average difficulty of all sets':'Průměrná náročnost všech sérií','Need at least 2 data points to draw this.':'Pro vykreslení jsou potřeba alespoň 2 hodnoty.','Log some workouts and your charts will show up here.':'Zapiš několik tréninků a zde se zobrazí grafy.',
+'Backup':'Záloha','Your data lives on this phone. Export a backup now and then and save it to Files / iCloud Drive, so you never lose it.':'Data jsou uložená v tomto zařízení. Pravidelně exportuj zálohu a ulož ji do Souborů / iCloud Drive, abys o ně nepřišel.',
+'Export backup':'Exportovat zálohu','Restore from backup file':'Obnovit ze souboru zálohy','Categories':'Kategorie','Saved exercises':'Uložené cviky','Danger zone':'Nebezpečná zóna','Delete all data':'Smazat všechna data',
+'Log your sleep':'Zaznamenat spánek','Edit night':'Upravit noc','Date you woke up':'Datum probuzení','Bedtime':'Čas usnutí','Wake-up':'Čas probuzení','Hours slept':'Délka spánku (h)','How did you sleep?':'Jak ses vyspal?','Save sleep':'Uložit spánek','Last night':'Minulá noc','7-night average':'Průměr za 7 nocí','30-night average':'Průměr za 30 nocí','Average quality':'Průměrná kvalita',
+'Hours slept (last':'Délka spánku (posledních','Weekly average (hours)':'Týdenní průměr (hodiny)','Sleep quality (last':'Kvalita spánku (posledních','Sleep & training':'Spánek a trénink','Recent nights':'Poslední noci','Current streak':'Aktuální série','Longest streak':'Nejdelší série',
+'Log a session':'Zaznamenat meditaci','Minutes':'Minuty','Type':'Typ','How did you feel before?':'Jak ses cítil předtím?','How did you feel after?':'Jak ses cítil potom?','Save session':'Uložit meditaci','Sessions':'Meditace','Average session':'Průměrná délka','Minutes per day (last 7 days)':'Minuty denně (posledních 7 dní)','Minutes per week':'Minuty týdně','Mood before vs. after':'Nálada před a po','By type (minutes)':'Podle typu (minuty)','Recent sessions':'Poslední meditace',
+'Start match':'Začít zápas','Match stats':'Statistiky zápasu','Last points':'Poslední míče','End match & save':'Ukončit zápas a uložit','Discard match':'Zahodit zápas','No matches yet. Start your first one above.':'Zatím žádné zápasy. Začni první výše.',
+'Terrible':'Hrozné','Awful':'Velmi špatné','Bad':'Špatné','Poor':'Nic moc','Meh':'Průměr','OK':'V pohodě','Good':'Dobré','Great':'Skvělé','Amazing':'Úžasné','Perfect':'Perfektní',
+'Session type':'Typ tréninku','Surface':'Povrch','Partner / coach':'Spoluhráč / trenér','Result (if match)':'Výsledek (pokud zápas)','Focus':'Zaměření','Distance (km)':'Vzdálenost (km)','Run type':'Typ běhu','Avg. heart rate (bpm)':'Průměrný tep (tepů/min)','Soreness / pain':'Bolest / svalová únava','Place':'Místo','Run details':'Detaily běhu','More details':'Další podrobnosti',
+'Practice':'Trénink','Lesson':'Lekce','Tournament':'Turnaj','Fitness':'Kondice','Clay':'Antuka','Hard':'Tvrdý','Indoor hard':'Vnitřní tvrdý','Grass':'Tráva','Carpet':'Koberec','Full body':'Celé tělo','Upper body':'Horní část těla','Lower body':'Dolní část těla','Push':'Tlakové cviky','Pull':'Tahové cviky','Legs':'Nohy','Core':'Střed těla','Easy':'Lehký','Tempo':'Tempový','Intervals':'Intervaly','Long run':'Dlouhý běh','Hills':'Kopce','Race':'Závod','Road':'Silnice','Trail':'Terén','Track':'Dráha','Treadmill':'Běžecký pás','None':'Žádná','Light':'Mírná','Moderate':'Střední','Painful':'Bolestivá',
+'Mindfulness':'Všímavost','Breathing':'Dýchání','Guided':'Vedená meditace','Body scan':'Sken těla','Visualization':'Vizualizace','Walking':'Chůze','Other':'Jiné',
+'Save':'Uložit','Delete match':'Smazat zápas','Unfinished':'Nedokončeno','wins':'vyhrává','No points yet':'Zatím žádné míče','Nothing to undo in this point':'Není co vrátit','Deleted':'Smazáno',
+'Enter hours slept (or bedtime + wake-up)':'Zadej délku spánku (nebo čas usnutí a probuzení)','Enter how many minutes you meditated':'Zadej délku meditace v minutách','Enter a distance or a duration':'Zadej vzdálenost nebo délku běhu','Add at least one exercise':'Přidej alespoň jeden cvik','Saved ✓':'Uloženo ✓','Sleep saved ✓':'Spánek uložen ✓','Sleep updated ✓':'Spánek upraven ✓','Session saved ✓':'Meditace uložena ✓','Session updated ✓':'Meditace upravena ✓',
+'Backup restored ✓':'Záloha obnovena ✓','That file is not a valid backup':'Tento soubor není platná záloha','Could not save data!':'Data se nepodařilo uložit!','New category name':'Název nové kategorie','Remove category':'Odebrat kategorii','Core categories cannot be removed':'Základní kategorie nelze odebrat','Keep at least one category':'Ponech alespoň jednu kategorii','Category is used by saved workouts':'Kategorie se používá v uložených trénincích','None yet.':'Zatím žádné.','optional':'nepovinné',
+'Language':'Jazyk','Choose the language used throughout the app.':'Vyber jazyk, který se bude používat v celé aplikaci.','English':'Angličtina','Czech':'Čeština','Appearance':'Vzhled','Color theme':'Barevný režim','Dark':'Tmavý','Light':'Světlý','Choose between light and dark appearance.':'Vyber světlý nebo tmavý vzhled aplikace.',
+'New match':'Nový zápas','Played matches':'Odehrané zápasy','Player 1 (you)':'Hráč 1 (ty)','Player 2':'Hráč 2','Player 1':'Hráč 1','Format':'Formát','Who serves first?':'Kdo podává jako první?','Best of 3 sets (tiebreak at 6-6)':'Na 2 vítězné sety (tiebreak za stavu 6:6)','Best of 3, 3rd set = super tiebreak to 10':'Na 2 vítězné sety, 3. set = supertiebreak do 10','Start match':'Začít zápas','Save match':'Uložit zápas','End match & save':'Ukončit zápas a uložit','Discard match':'Zahodit zápas','Back one step':'O krok zpět','Delete last point':'Smazat poslední míč','Last points':'Poslední míče','Match over – ':'Zápas skončil – ',
+'…or type your own drill':'…nebo napiš vlastní cvičení','…or type your own exercise':'…nebo napiš vlastní cvik','Already in this workout':'Tento cvik už v tréninku je','needed for pace':'nutné pro výpočet tempa','auto from times, or type it':'automaticky podle časů, nebo zadej ručně','how long?':'jak dlouho?','Training':'Trénink','Tennis':'Tenis','Running':'Běh','Jump rope':'Švihadlo','strength':'silový trénink','tennis':'tenis','running':'běh','jump rope':'švihadlo',
+'First serve':'První servis','Second serve':'Druhý servis','Flat':'Plochý','Slice':'Čopovaný','Kick':'Kick','Wide':'Ven z kurtu','Body':'Na tělo','Down the T':'Do T','Deuce side':'Výhoda soupeře','Ad side':'Výhoda','Forehand':'Forhend','Backhand':'Bekhend','Return':'Return','Forehand return':'Forhendový return','Backhand return':'Bekhendový return','First serve return':'Return prvního servisu','Second serve return':'Return druhého servisu','Chip':'Čop','Block':'Blok','Forehand volley':'Forhendový volej','Backhand volley':'Bekhendový volej','Half-volley':'Polvolej','Overhead / Smash':'Smeč','Overhead':'Smeč','Bounce smash':'Smeč po odskoku','Drop shot':'Kraťas','Lob':'Lob','Approach shot':'Náběhový úder','Passing shot':'Prohoz','Rally':'Výměna','Points / Match':'Body / zápas','Footwork / Fitness':'Pohyb / kondice','Cross':'Křížem','Down the line':'Po lajně','Inside-out':'Z vnitřku ven','Inside-in':'Zvenku dovnitř','Down the middle':'Středem','Short cross':'Krátce křížem','Topspin':'Topspin','On the run':'Za běhu','Open stance':'Otevřený postoj','Short ball':'Krátký míč','High ball':'Vysoký míč','Low volley':'Nízký volej','High volley':'Vysoký volej','Drop volley':'Zkrácený volej','Punch volley':'Blokovaný volej','Swinging volley':'Volej z nápřahu','Forehand slice':'Forhendový čop','Backhand slice':'Bekhendový čop','Defensive':'Obranný','Offensive':'Útočný','Cross-court forehand':'Forhend křížem','Cross-court backhand':'Bekhend křížem','Mixed':'Kombinované','Baseline':'Od základní čáry','Short court':'Krátký kurt','Practice sets':'Tréninkové sety','Singles match':'Dvouhra','Doubles match':'Čtyřhra','Tiebreak':'Tiebreak','Point play':'Hra na body','Agility':'Agilita','Sprints':'Sprinty','Warm-up':'Rozcvičení','Cool-down':'Zklidnění',
+'Basic bounce':'Základní přeskok','Alternate feet':'Střídání nohou','Double unders':'Dvojité přeskoky','High knees':'Vysoká kolena','Boxer skip':'Boxerský krok','Side swing':'Švih do strany','Criss-cross':'Křížení rukou','Single leg':'Na jedné noze','Freestyle':'Volný styl',
+'Workout saved':'Trénink uložen','Remove set ':'Odebrat sérii ','Empty match discarded':'Prázdný zápas byl zahozen','Match saved ✓':'Zápas uložen ✓','All data deleted':'Všechna data byla smazána','End the match now and save it?':'Ukončit zápas a uložit ho?','Discard this match? Nothing will be saved.':'Zahodit tento zápas? Nic se neuloží.','Delete this match?':'Smazat tento zápas?','Delete this session?':'Smazat tuto meditaci?','Delete this night?':'Smazat tuto noc?','Delete this workout?':'Smazat tento trénink?','Delete the last point and recalculate the score?':'Smazat poslední míč a přepočítat skóre?','Core categories cannot be removed':'Základní kategorie nelze odebrat','Keep at least one category':'Ponech alespoň jednu kategorii','Category is used by saved workouts':'Kategorie se používá v uložených trénincích','Delete ALL workouts, sleep, meditation, matches and exercises? This cannot be undone.':'Smazat VŠECHNY tréninky, spánek, meditace, zápasy a cviky? Tuto akci nelze vrátit.','Really sure?':'Opravdu to chceš udělat?','No points yet':'Zatím žádné míče','Nothing to undo in this point':'V tomto bodě není co vrátit'
+};
+function tr(value){if(lang!=='cs')return value;return Object.entries(CS).sort((a,b)=>b[0].length-a[0].length).reduce((out,[en,cs])=>out.split(en).join(cs),String(value));}
+const nativeConfirm=window.confirm.bind(window),nativePrompt=window.prompt.bind(window);
+function askConfirm(message){return nativeConfirm(tr(message));}
+function askPrompt(message,initial){return nativePrompt(tr(message),initial==null?undefined:tr(initial));}
+function translateMarkup(html){
+ if(lang!=='cs')return html;
+ const template=document.createElement('template');
+ template.innerHTML=html;
+ const walker=document.createTreeWalker(template.content,NodeFilter.SHOW_TEXT);
+ let node;
+ while(node=walker.nextNode())node.nodeValue=tr(node.nodeValue);
+ template.content.querySelectorAll('*').forEach(el=>{
+   ['placeholder','title','aria-label'].forEach(attr=>{if(el.hasAttribute(attr))el.setAttribute(attr,tr(el.getAttribute(attr)));});
+ });
+ return template.innerHTML;
+}
 
 function render(keepScroll){
   const y=window.scrollY;
-  $('#app').innerHTML=view==='log'?vLog():view==='history'?vHistory():view==='sleep'?vSleep():view==='meditate'?vMed():view==='stats'?vStats():vSettings();
+  $('#app').innerHTML=translateMarkup(view==='log'?vLog():view==='history'?vHistory():view==='sleep'?vSleep():view==='meditate'?vMed():view==='match'?vMatch():view==='stats'?vStats():vSettings());
+  document.querySelectorAll('.tab').forEach(t=>{const labels={log:['Log','Záznam'],history:['History','Historie'],sleep:['Sleep','Spánek'],meditate:['Meditate','Meditace'],match:['Match','Zápas'],stats:['Stats','Statistiky'],settings:['Settings','Nastavení']};t.lastChild.textContent=labels[t.dataset.view][lang==='cs'?1:0]});
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.view===view));
   if(keepScroll)window.scrollTo(0,y);
 }
@@ -247,7 +374,7 @@ function vLog(){
     <label>Category</label><div class="chips">${db.categories.map(c=>`<button class="chip ${c===d.category?'on':''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}<button class="chip" data-act="addcat">+ New</button></div></div>
   ${ty==='run'?detailsCard(d):exercises}
   <div class="card"><label>How did you feel?</label>
-    <div class="feel">${FEEL.map((f,i)=>`<button class="${d.feeling===i+1?'on':''}" data-feel="${i+1}"><span>${f}</span><small>${FEELTXT[i]}</small></button>`).join('')}</div>
+    ${feelPick('feel',d.feeling)}
     <label>How hard was it? <b id="diffout">${d.difficulty}</b>/10</label><input type="range" min="1" max="10" id="f-diff" value="${d.difficulty}">
     <label>Duration (min)</label><input type="number" inputmode="decimal" id="f-dur" value="${esc(d.duration)}" placeholder="${ty==='run'?'needed for pace':'optional'}">
     <label>Notes</label><textarea id="f-notes" rows="3" placeholder="optional">${esc(d.notes)}</textarea></div>
@@ -318,7 +445,7 @@ function vHistory(){
   const ws=db.workouts.filter(w=>filterCat==='All'||w.category===filterCat).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:(a.id<b.id?1:-1));
   return `<h1>History</h1>${filterChips()}
   ${ws.length?ws.map(w=>`<div class="card wk">
-    <div class="top"><div><b>${w.date}</b></div><div style="font-size:24px">${FEEL[w.feeling-1]||''}</div></div>
+    <div class="top"><div><b>${w.date}</b></div><div style="font-size:24px">${FEEL[w.feeling-1]||''} <small class="muted" style="font-size:13px">${w.feeling}/10</small></div></div>
     <div style="margin:4px 0 8px"><span class="badge">${esc(w.category)}</span><span class="badge">Difficulty ${w.difficulty}/10</span>${w.duration?`<span class="badge">${w.duration} min</span>`:''}</div>
     ${xLine(w)?`<div class="line muted">${xLine(w)}</div>`:''}
     ${w.exercises.map(e=>`<div class="line"><b>${esc(e.name)}</b> <span class="muted">${fmtSets(e.sets)}</span></div>`).join('')}
@@ -404,11 +531,11 @@ function vStats(){
   <div class="stats">
     <div class="stat"><b>${W.length}</b><small>Total workouts</small></div>
     <div class="stat"><b>${thisWeek}</b><small>This week</small></div>
-    <div class="stat"><b>${avg(W.map(w=>w.feeling))}/5</b><small>Avg. feeling</small></div>
+    <div class="stat"><b>${avg(W.map(w=>w.feeling))}/10</b><small>Avg. feeling</small></div>
     <div class="stat"><b>${avg(W.map(w=>w.difficulty))}/10</b><small>Avg. difficulty</small></div>
   </div>
   <div class="card"><h2>Workouts per week</h2>${barChart(counts,labs)}</div>
-  <div class="card"><h2>Feeling (last ${last.length})</h2>${lineChart(last.map(w=>w.feeling),last.map(w=>lbl(w.date)),{min:1,max:5})}</div>
+  <div class="card"><h2>Feeling (last ${last.length})</h2>${lineChart(last.map(w=>w.feeling),last.map(w=>lbl(w.date)),{min:1,max:10})}</div>
   <div class="card"><h2>Difficulty (last ${last.length})</h2>${lineChart(last.map(w=>w.difficulty),last.map(w=>lbl(w.date)),{min:1,max:10})}</div>
   <div class="card"><h2>Exercise progress</h2>
     <select id="st-ex">${names.map(n=>`<option ${n===exName?'selected':''}>${esc(n)}</option>`).join('')}</select>
@@ -457,7 +584,7 @@ function vSleep(){
     <div class="row" style="gap:10px"><div style="flex:1"><label>Bedtime</label><input type="time" id="s-bed" value="${esc(d.bed)}"></div><div style="flex:1"><label>Wake-up</label><input type="time" id="s-wake" value="${esc(d.wake)}"></div></div>
     <label>Hours slept</label><input inputmode="decimal" id="s-hours" value="${esc(d.hours)}" placeholder="auto from times, or type it">
     <label>How did you sleep?</label>
-    <div class="feel">${FEEL.map((f,i)=>`<button class="${d.quality===i+1?'on':''}" data-sq="${i+1}"><span>${f}</span><small>${FEELTXT[i]}</small></button>`).join('')}</div>
+    ${feelPick('sq',d.quality)}
     <label>Notes</label><input id="s-notes" value="${esc(d.notes)}" placeholder="optional">
     <button class="btn primary big" style="margin:14px 0 0" data-act="ssave">${d.id?'Save changes':'Save sleep'}</button>
     ${d.id?'<button class="btn big" style="margin:10px 0 0" data-act="scancel">Cancel edit</button>':''}</div>`;
@@ -477,7 +604,7 @@ function vSleep(){
   const good=[],bad=[];
   db.workouts.forEach(w=>{const e=S.find(x=>x.date===w.date);if(e)(e.hours>=7?good:bad).push(w.feeling)});
   const sv=good.length&&bad.length
-    ?`<div class="row" style="gap:10px"><div class="stat" style="flex:1"><b>${f1(avg(good))}/5</b><small>feeling after 7+ h sleep (${good.length} workouts)</small></div><div class="stat" style="flex:1"><b>${f1(avg(bad))}/5</b><small>feeling after under 7 h (${bad.length} workouts)</small></div></div>`
+    ?`<div class="row" style="gap:10px"><div class="stat" style="flex:1"><b>${f1(avg(good))}/10</b><small>feeling after 7+ h sleep (${good.length} workouts)</small></div><div class="stat" style="flex:1"><b>${f1(avg(bad))}/10</b><small>feeling after under 7 h (${bad.length} workouts)</small></div></div>`
     :'<p class="muted" style="margin:0">Log sleep on the days you train and this will compare how you felt after short vs. long nights.</p>';
   const list=[...S].reverse().slice(0,30).map(e=>`<div class="libitem" style="align-items:flex-start;padding:8px 0"><div><b>${e.date}</b> · ${f1(e.hours)} h ${e.quality!=null?FEEL[e.quality-1]:''}
       <div class="muted" style="font-size:13px">${[e.bed&&e.wake?e.bed+' → '+e.wake:'',e.notes?esc(e.notes):''].filter(Boolean).join(' · ')}</div></div>
@@ -487,16 +614,21 @@ function vSleep(){
     ${tile(f1(last.hours)+' h','Last night ('+lbl(last.date)+')')}
     ${tile(f1(avg(S.slice(-7).map(e=>e.hours)))+' h','7-night average')}
     ${tile(f1(avg(S.slice(-30).map(e=>e.hours)))+' h','30-night average')}
-    ${tile(q.length?f1(avg(q))+'/5':'–','Average quality')}
+    ${tile(q.length?f1(avg(q))+'/10':'–','Average quality')}
   </div>
   <div class="card"><h2>Hours slept (last ${L14.length} nights)</h2>${lineChart(hv,L14.map(e=>lbl(e.date)),{min:0,max:Math.max(10,Math.ceil(Math.max(...hv)))})}</div>
   <div class="card"><h2>Weekly average (hours)</h2>${barChart(wk,wl)}</div>
-  <div class="card"><h2>Sleep quality (last ${qv.length})</h2>${lineChart(qv.map(e=>e.quality),qv.map(e=>lbl(e.date)),{min:1,max:5})}</div>
+  <div class="card"><h2>Sleep quality (last ${qv.length})</h2>${lineChart(qv.map(e=>e.quality),qv.map(e=>lbl(e.date)),{min:1,max:10})}</div>
   <div class="card"><h2>Sleep &amp; training</h2>${sv}</div>
   <div class="card"><h2>Recent nights</h2>${list}</div>`;
 }
 
 /* ---------- MEDITATION ---------- */
+function mtInput(t){
+  const c=mSetup();
+  if(t.id==='mt-p1')c.p1=t.value;else if(t.id==='mt-p2')c.p2=t.value;
+  else if(t.id==='mt-surface')c.surface=t.value;else if(t.id==='mt-format')c.format=t.value;
+}
 function medInput(t){
   if(t.id==='m-date')mdraft.date=t.value;
   else if(t.id==='m-min')mdraft.minutes=t.value;
@@ -529,7 +661,7 @@ function streaks(dates){
 function vMed(){
   const M=[...db.meditation].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
   const d=mdraft;
-  const scale=(key,sel)=>`<div class="feel">${FEEL.map((f,i)=>`<button class="${sel===i+1?'on':''}" data-${key}="${i+1}"><span>${f}</span><small>${FEELTXT[i]}</small></button>`).join('')}</div>`;
+  const scale=(key,sel)=>feelPick(key,sel);
   const form=`<h1>Meditation</h1>
   <div class="card"><h2>${d.id?'Edit session':'Log a session'}</h2>
     <label>Date</label><input type="date" id="m-date" value="${d.date}">
@@ -573,10 +705,208 @@ function vMed(){
   <div class="card"><h2>Minutes per day (last 7 days)</h2>${barChart(dv,dl)}</div>
   <div class="card"><h2>Minutes per week</h2>${barChart(wv,wl)}</div>
   <div class="card"><h2>Mood before vs. after</h2>${both.length
-    ?`<div class="row" style="gap:10px"><div class="stat" style="flex:1"><b>${f1(ab)}/5</b><small>before</small></div><div class="stat" style="flex:1"><b>${f1(aa)}/5</b><small>after (${aa-ab>=0?'+':''}${f1(aa-ab)})</small></div></div><p class="muted" style="margin:8px 0 0">Based on ${both.length} sessions where you rated both.</p>`
+    ?`<div class="row" style="gap:10px"><div class="stat" style="flex:1"><b>${f1(ab)}/10</b><small>before</small></div><div class="stat" style="flex:1"><b>${f1(aa)}/10</b><small>after (${aa-ab>=0?'+':''}${f1(aa-ab)})</small></div></div><p class="muted" style="margin:8px 0 0">Based on ${both.length} sessions where you rated both.</p>`
     :'<p class="muted" style="margin:0">Rate how you felt before and after a session to see the difference here.</p>'}</div>
   <div class="card"><h2>By type (minutes)</h2>${Object.entries(bt).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div style="margin:8px 0"><div class="row" style="justify-content:space-between"><span>${esc(k)}</span><span class="muted">${+v.toFixed(1)}</span></div><div class="bar-h" style="width:${100*v/mx}%"></div></div>`).join('')}</div>
   <div class="card"><h2>Recent sessions</h2>${list}</div>`;
+}
+
+/* ---------- LIVE MATCH ---------- */
+const MSURF=['Clay','Hard','Indoor hard','Grass','Carpet'];
+const SHOTS=['Forehand','Backhand','Volley','Smash','Other'];
+const PTS=[0,15,30,40];
+let wz=null,wzH=[],msetup=null;
+const wzNew=()=>({step:'serve1',serve:1,s1in:false,kind:null,who:null,shot:null,text:[]});
+function mSetup(){
+  if(!msetup){const l=db.matches[db.matches.length-1];msetup={p1:l?l.names[0]:'',p2:l?l.names[1]:'',surface:l?l.surface:'Clay',format:l?l.format:'bo3',first:'0'}}
+  return msetup;
+}
+/* Replays all points from zero, so deleting the last point always gives a correct score. */
+function replay(m){
+  const S={sets:[],g:[0,0],p:[0,0],setsWon:[0,0],tb:false,stb:false,done:false,winner:null,server:m.first,log:[]};
+  let gs=m.first,tbStarter=0,tbN=0;
+  const startSet=()=>{S.g=[0,0];S.p=[0,0];S.tb=false;S.stb=false;tbN=0;
+    if(m.format==='stb'&&S.setsWon[0]===1&&S.setsWon[1]===1){S.tb=true;S.stb=true;tbStarter=gs}};
+  const srv=()=>S.tb?(Math.floor((tbN+1)/2)%2===0?tbStarter:1-tbStarter):gs;
+  const afterSet=w=>{if(S.setsWon[w]===2){S.done=true;S.winner=w}else startSet()};
+  startSet();
+  for(const pt of m.points){
+    if(S.done)break;
+    S.log.push({pt,games:S.g.slice(),tb:S.tb,txt:gameTxt(S)});
+    const w=pt.won;
+    S.p[w]++;
+    if(S.tb){
+      tbN++;
+      const tgt=S.stb?10:7;
+      if(S.p[w]>=tgt&&S.p[w]-S.p[1-w]>=2){
+        S.setsWon[w]++;
+        if(S.stb)S.sets.push({g:[S.p[0],S.p[1]],stb:true});
+        else{S.g[w]++;S.sets.push({g:[S.g[0],S.g[1]],tb:[S.p[0],S.p[1]]});gs=1-tbStarter}
+        afterSet(w);
+      }
+    }else if(S.p[w]>=4&&S.p[w]-S.p[1-w]>=2){
+      S.g[w]++;S.p=[0,0];gs=1-gs;
+      if(S.g[w]>=6&&S.g[w]-S.g[1-w]>=2){S.setsWon[w]++;S.sets.push({g:[S.g[0],S.g[1]]});afterSet(w)}
+      else if(S.g[0]===6&&S.g[1]===6){S.tb=true;tbStarter=gs;tbN=0}
+    }
+  }
+  S.server=srv();
+  return S;
+}
+function ptTxt(S,i){
+  if(S.tb)return String(S.p[i]);
+  const a=S.p[i],b=S.p[1-i];
+  if(a>=3&&b>=3)return a===b?'40':(a>b?'AD':'40');
+  return String(PTS[a]);
+}
+const gameTxt=S=>ptTxt(S,0)+'-'+ptTxt(S,1);
+const setTxt=st=>st.stb?'['+st.g[0]+'-'+st.g[1]+']':st.g[0]+'-'+st.g[1]+(st.tb?'('+Math.min(st.tb[0],st.tb[1])+')':'');
+function scoreStr(S){
+  const a=S.sets.map(setTxt);
+  if(!S.done&&(S.g[0]+S.g[1]+S.p[0]+S.p[1]>0))a.push(S.stb?'['+S.p[0]+'-'+S.p[1]+']*':S.g[0]+'-'+S.g[1]+'*');
+  return a.join(' ')||'0-0';
+}
+function mstats(m){
+  const R=[0,1].map(()=>({pts:0,svc:0,s1:0,ace:0,df:0,win:0,ue:0,fe:0}));
+  const S=replay(m);
+  S.log.forEach(({pt})=>{
+    R[pt.won].pts++;
+    const r=R[pt.server];r.svc++;if(pt.s1in)r.s1++;
+    if(pt.res==='ace')r.ace++;
+    else if(pt.res==='df')r.df++;
+    else if(pt.res==='winner')R[pt.by].win++;
+    else if(pt.res==='error'){if(pt.err==='unforced')R[pt.by].ue++;else R[pt.by].fe++}
+  });
+  return R;
+}
+function statsTable(m){
+  const R=mstats(m),n=m.names;
+  const pc=(a,b)=>b?Math.round(100*a/b)+'% ('+a+'/'+b+')':'–';
+  const rows=[['Points won',r=>r.pts],['1st serve in',r=>pc(r.s1,r.svc)],['Aces',r=>r.ace],['Double faults',r=>r.df],['Winners',r=>r.win],['Unforced errors',r=>r.ue],['Forced errors',r=>r.fe]];
+  return `<table class="stab"><tr><th></th><th>${esc(n[0])}</th><th>${esc(n[1])}</th></tr>${rows.map(([l,f])=>`<tr><td>${l}</td><td>${f(R[0])}</td><td>${f(R[1])}</td></tr>`).join('')}</table>`;
+}
+function ptText(m,pt){
+  const n=m.names,sv=n[pt.server];
+  let t;
+  if(pt.res==='ace')t='Ace ('+sv+')';
+  else if(pt.res==='df')t='Double fault ('+sv+')';
+  else if(pt.res==='winner')t=n[pt.by]+' winner · '+pt.shot;
+  else t=n[pt.by]+' '+pt.err+' error · '+pt.shot;
+  return esc(t)+' → '+esc(n[pt.won]);
+}
+function scoreboard(m,S){
+  const row=i=>{
+    let h=`<tr><td class="nm">${!S.done&&S.server===i?'🎾 ':''}${esc(m.names[i])}</td><td class="ss">${S.setsWon[i]}</td>`;
+    S.sets.forEach(st=>{h+=`<td>${st.g[i]}${st.tb&&st.g[i]===6?'<sup>'+st.tb[i]+'</sup>':''}</td>`});
+    if(!S.done)h+=`<td>${S.stb?'':S.g[i]}</td><td class="pt">${ptTxt(S,i)}</td>`;
+    return h+'</tr>';
+  };
+  let info='';
+  if(S.done)info='Match over';
+  else if(S.tb)info=S.stb?'Super tiebreak (first to 10)':'Tiebreak (first to 7)';
+  else if(S.p[0]>=3&&S.p[1]>=3)info=S.p[0]===S.p[1]?'Deuce':'Advantage '+m.names[S.p[0]>S.p[1]?0:1];
+  return `<div class="sbw"><div class="card" style="margin:0;padding:10px 8px"><table class="sb">
+    <tr><th></th><th>Sets</th>${S.sets.map(()=>'<th></th>').join('')}${S.done?'':'<th>Games</th><th>Point</th>'}</tr>${row(0)}${row(1)}</table>
+    <div class="sbinfo"><span>${S.done?'':'Serving: '+esc(m.names[S.server])}</span><b style="color:var(--text)">${esc(info)}</b></div></div></div>`;
+}
+function wizard(m,S){
+  const nm=m.names;
+  const b=(cls,a,v,label)=>`<button class="wbtn ${cls}" data-w="${a}"${v!=null?` data-v="${esc(v)}"`:''}>${label}</button>`;
+  let q='',body='';
+  switch(wz.step){
+    case 'serve1':q='1st serve';body=b('ok','in',null,'1st serve in')+b('bad','fault',null,'1st serve fault');break;
+    case 'serve2':q='2nd serve';body=b('ok','in',null,'2nd serve in')+b('bad','fault',null,'Double fault');break;
+    case 'result':q='How did the point end?';body=b('win','ace',null,'Ace')+`<div class="wgrid">${b('win','winner',null,'Winner')}${b('bad','error',null,'Error')}</div>`;break;
+    case 'who':q=wz.kind==='winner'?'Who hit the winner?':'Who made the error?';body=`<div class="wgrid">${b('','who','0',esc(nm[0]))}${b('','who','1',esc(nm[1]))}</div>`;break;
+    case 'shot':q='Which shot?';body=`<div class="wgrid">${SHOTS.map((x,i)=>b(i===4?'span2':'','shot',x,x)).join('')}</div>`;break;
+    case 'errtype':q='Type of error';body=`<div class="wgrid">${b('','err','unforced','Unforced error')}${b('','err','forced','Forced error')}</div>`;break;
+  }
+  return `<div class="card"><h2>${esc(nm[S.server])} serving · ${q}</h2>
+    <div class="path">${wz.text.length?esc(wz.text.join(' → ')):'&nbsp;'}</div>${body}</div>`;
+}
+function commitPoint(o){
+  const m=db.liveMatch,S=replay(m);
+  m.points.push({server:S.server,serve:o.res==='df'?2:wz.serve,s1in:wz.s1in,res:o.res,by:o.by,won:o.won,shot:o.shot||null,err:o.err||null,t:Date.now()});
+  save();wz=wzNew();wzH=[];
+  const S2=replay(m);
+  if(S2.done)toast('Match over – '+m.names[S2.winner]+' wins');
+  render(true);
+}
+function wizClick(a,v){
+  const m=db.liveMatch;if(!m||!wz)return;
+  const S=replay(m);if(S.done)return;
+  const snap=JSON.stringify(wz);
+  switch(wz.step){
+    case 'serve1':
+      if(a==='in'){wz.s1in=true;wz.serve=1;wz.step='result';wz.text.push('1st serve in')}
+      else if(a==='fault'){wz.step='serve2';wz.text.push('1st serve fault')}else return;
+      break;
+    case 'serve2':
+      if(a==='in'){wz.serve=2;wz.step='result';wz.text.push('2nd serve in')}
+      else if(a==='fault'){commitPoint({res:'df',by:S.server,won:1-S.server});return}else return;
+      break;
+    case 'result':
+      if(a==='ace'){commitPoint({res:'ace',by:S.server,won:S.server});return}
+      if(a==='winner'||a==='error'){wz.kind=a;wz.step='who';wz.text.push(a==='winner'?'Winner':'Error')}else return;
+      break;
+    case 'who':
+      if(a!=='who')return;
+      wz.who=+v;wz.text.push(m.names[wz.who]);wz.step='shot';
+      break;
+    case 'shot':
+      if(a!=='shot')return;
+      wz.shot=v;wz.text.push(v);
+      if(wz.kind==='winner'){commitPoint({res:'winner',by:wz.who,won:wz.who,shot:v});return}
+      wz.step='errtype';
+      break;
+    case 'errtype':
+      if(a!=='err')return;
+      commitPoint({res:'error',by:wz.who,won:1-wz.who,shot:wz.shot,err:v});return;
+  }
+  wzH.push(snap);
+  render(true);
+}
+function startMatch(){
+  const c=mSetup();
+  const m={id:uid(),date:today(),names:[(c.p1||'').trim()||'Player 1',(c.p2||'').trim()||'Player 2'],surface:c.surface,format:c.format,first:+c.first,points:[]};
+  db.liveMatch=m;save();wz=wzNew();wzH=[];render();window.scrollTo(0,0);
+}
+function endMatch(){
+  const m=db.liveMatch,S=replay(m);
+  if(!m.points.length){db.liveMatch=null;save();wz=null;render();toast('Empty match discarded');return}
+  db.matches.push(Object.assign({},m,{done:S.done,winner:S.winner,score:scoreStr(S),setsWon:S.setsWon.slice()}));
+  db.liveMatch=null;msetup=null;save();wz=null;render();window.scrollTo(0,0);toast('Match saved ✓');
+}
+function vMatch(){
+  const m=db.liveMatch;
+  if(!m){
+    const c=mSetup();
+    const ms=[...db.matches].sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:(a.id<b.id?1:-1));
+    return `<h1>Match</h1>
+    <div class="card"><h2>New match</h2>
+      <label>Player 1 (you)</label><input id="mt-p1" maxlength="20" value="${esc(c.p1)}" placeholder="Player 1">
+      <label>Player 2</label><input id="mt-p2" maxlength="20" value="${esc(c.p2)}" placeholder="Player 2">
+      <label>Surface</label><select id="mt-surface">${MSURF.map(x=>`<option ${x===c.surface?'selected':''}>${x}</option>`).join('')}</select>
+      <label>Format</label><select id="mt-format"><option value="bo3" ${c.format==='bo3'?'selected':''}>Best of 3 sets (tiebreak at 6-6)</option><option value="stb" ${c.format==='stb'?'selected':''}>Best of 3, 3rd set = super tiebreak to 10</option></select>
+      <label>Who serves first?</label>
+      <div class="chips"><button class="chip ${c.first==='0'?'on':''}" data-mtfirst="0">${esc(c.p1||'Player 1')}</button><button class="chip ${c.first==='1'?'on':''}" data-mtfirst="1">${esc(c.p2||'Player 2')}</button></div>
+      <button class="btn primary big" style="margin:16px 0 0" data-act="mtstart">Start match</button></div>
+    <h2 style="margin:18px 0 10px">Played matches</h2>
+    ${ms.length?ms.map(x=>`<details class="card"><summary>${x.date} · ${esc(x.names[0])} vs ${esc(x.names[1])}<div class="muted" style="font-weight:400;font-size:14px;margin-top:4px">${esc(x.score)} · ${x.done?'🏆 '+esc(x.names[x.winner]):'Unfinished'} · ${esc(x.surface)}</div></summary>
+      <div style="margin-top:12px">${statsTable(x)}</div>
+      <div class="row" style="margin-top:12px"><button class="btn small danger" data-act="mtdelete" data-id="${x.id}">Delete match</button></div></details>`).join(''):'<div class="card muted">No matches yet. Start your first one above.</div>'}`;
+  }
+  if(!wz){wz=wzNew();wzH=[]}
+  const S=replay(m);
+  const recent=[...S.log].map((e,i)=>({e,n:i+1})).reverse().slice(0,8);
+  return scoreboard(m,S)+(S.done
+    ?`<div class="card"><h2>🏆 ${esc(m.names[S.winner])} wins</h2><p class="muted" style="margin-top:0">${esc(scoreStr(S))}</p><button class="btn primary big" style="margin:0" data-act="mtend">Save match</button></div>`
+    :wizard(m,S))+`
+    <div class="wgrid" style="margin-bottom:14px"><button class="btn big" style="margin:0" data-act="mtback">↶ Back one step</button><button class="btn big danger" style="margin:0" data-act="mtdelpt">Delete last point</button></div>
+    <div class="card"><h2>Match stats</h2>${statsTable(m)}</div>
+    ${recent.length?`<div class="card"><h2>Last points</h2>${recent.map(({e,n})=>`<div class="libitem" style="font-size:14px"><span>#${n} · ${e.tb?'TB ':e.games[0]+'-'+e.games[1]+' · '}${e.txt}</span><span style="text-align:right">${ptText(m,e.pt)}</span></div>`).join('')}</div>`:''}
+    ${S.done?'':'<button class="btn big" data-act="mtend">End match &amp; save</button>'}
+    <button class="btn danger big" data-act="mtdiscard">Discard match</button>`;
 }
 
 /* ---------- SETTINGS ---------- */
@@ -584,11 +914,19 @@ function vSettings(){
   if(!db.categories.includes(setCat))setCat=db.categories[0];
   const sc=setCat;
   return `<h1>Settings</h1>
+  <div class="card"><h2>Language</h2>
+    <p class="muted" style="margin-top:0">Choose the language used throughout the app.</p>
+    <select id="app-language"><option value="en" ${lang==='en'?'selected':''}>English</option><option value="cs" ${lang==='cs'?'selected':''}>Čeština</option></select>
+  </div>
+  <div class="card"><h2>Appearance</h2>
+    <p class="muted" style="margin-top:0">Choose between light and dark appearance.</p>
+    <select id="app-theme"><option value="dark" ${theme==='dark'?'selected':''}>Dark</option><option value="light" ${theme==='light'?'selected':''}>Light</option></select>
+  </div>
   <div class="card"><h2>Backup</h2>
     <p class="muted" style="margin-top:0">Your data lives on this phone. Export a backup now and then and save it to Files / iCloud Drive, so you never lose it.</p>
     <button class="btn big" data-act="export">⬇️ Export backup</button>
     <label>Restore from backup file</label><input type="file" id="imp" accept=".json,application/json">
-    <p class="muted">${db.workouts.length} workouts, ${db.sleep.length} nights of sleep and ${db.meditation.length} meditation sessions stored.</p></div>
+    <p class="muted">${db.workouts.length} workouts, ${db.sleep.length} nights of sleep, ${db.meditation.length} meditation sessions and ${db.matches.length} matches stored.</p></div>
   <div class="card"><h2>Categories</h2>
     ${db.categories.map(c=>`<div class="libitem"><span>${esc(c)} <small class="muted">${TYPENAME[ctype(c)]}</small></span>${CORE.includes(c)?'<span class="muted" title="Core category">🔒</span>':`<button class="x" data-act="rmcat" data-c="${esc(c)}">✕</button>`}</div>`).join('')}
     <button class="btn small" style="margin-top:10px" data-act="addcat">+ New category</button></div>
@@ -625,6 +963,7 @@ document.addEventListener('input',e=>{
   if(t.dataset&&t.dataset.x){draft.x[t.dataset.x]=t.value;return}
   if(t.id&&t.id.startsWith('s-')&&t.id!=='set-cat'){sleepInput(t);return}
   if(t.id&&t.id.startsWith('m-')){medInput(t);return}
+  if(t.id&&t.id.startsWith('mt-')){mtInput(t);return}
   if(t.id==='f-date')draft.date=t.value;
   else if(t.id==='f-dur')draft.duration=t.value;
   else if(t.id==='f-notes')draft.notes=t.value;
@@ -632,8 +971,11 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',e=>{
   const t=e.target;
+  if(t.id==='app-language'){lang=t.value;localStorage.setItem(LANG_KEY,lang);render(true);return}
+  if(t.id==='app-theme'){theme=t.value==='light'?'light':'dark';localStorage.setItem(THEME_KEY,theme);applyTheme();render(true);return}
   if(t.dataset&&t.dataset.x){draft.x[t.dataset.x]=t.value;return}
   if(t.id==='m-type'){medInput(t);return}
+  if(t.id&&t.id.startsWith('mt-')){mtInput(t);return}
   if(t.id==='exsel'&&t.value)addExercise(t.value);
   else if(t.id==='set-cat'){setCat=t.value;render(true)}
   else if(t.id==='tn-stroke'){tnStroke=t.value;tnVar='';render(true)}
@@ -652,29 +994,38 @@ document.addEventListener('click',e=>{
   if(d.cat!==undefined){draft.category=d.cat;const ok=new Set(xFields(d.cat).map(f=>f.k));Object.keys(draft.x).forEach(k=>{if(!ok.has(k))delete draft.x[k]});render(true);return}
   if(d.fc!==undefined){filterCat=d.fc;render(true);return}
   if(d.feel){draft.feeling=+d.feel;render(true);return}
+  if(d.w){wizClick(d.w,d.v);return}
+  if(d.mtfirst!==undefined){mSetup().first=d.mtfirst;render(true);return}
   if(d.mb){mdraft.before=mdraft.before===+d.mb?null:+d.mb;render(true);return}
   if(d.ma){mdraft.after=mdraft.after===+d.ma?null:+d.ma;render(true);return}
   if(d.mm){mdraft.minutes=d.mm;render(true);return}
   if(d.sq){sdraft.quality=sdraft.quality===+d.sq?null:+d.sq;render(true);return}
   switch(d.act){
     case 'addcat':{
-      const n=(prompt('New category name')||'').trim();
-      if(n&&!db.categories.includes(n)){db.categories.push(n);db.catTypes[n]={1:'tennis',2:'strength',3:'run',4:'rope'}[(prompt('Type of "'+n+'"?\n1 = Tennis (shot picker)\n2 = Strength (reps × kg)\n3 = Running\n4 = Jump rope','2')||'2').trim()]||'strength';draft.category=n;save();render(true)}
+      const n=(askPrompt('New category name')||'').trim();
+      if(n&&!db.categories.includes(n)){db.categories.push(n);db.catTypes[n]={1:'tennis',2:'strength',3:'run',4:'rope'}[(askPrompt('Type of "'+n+'"?\n1 = Tennis (shot picker)\n2 = Strength (reps × kg)\n3 = Running\n4 = Jump rope','2')||'2').trim()]||'strength';draft.category=n;save();render(true)}
       break}
     case 'addtennis':addExercise(tnVar?tnStroke+' – '+tnVar:tnStroke,true);break;
     case 'addnew':{const i=$('#exnew');addExercise(i.value);break}
-    case 'rmex':if(confirm('Remove "'+draft.exercises[+d.e].name+'" from this workout?')){draft.exercises.splice(+d.e,1);render(true)}break;
+    case 'rmex':if(askConfirm('Remove "'+draft.exercises[+d.e].name+'" from this workout?')){draft.exercises.splice(+d.e,1);render(true)}break;
     case 'addset':{const s=draft.exercises[+d.e].sets;const l=s[s.length-1];s.push(l?Object.assign(blank(),l,{hit:''}):blank());render(true);break}
     case 'rmset':{if(!confirm('Remove set '+(+d.s+1)+'?'))break;const s=draft.exercises[+d.e].sets;s.splice(+d.s,1);if(!s.length)s.push(blank());render(true);break}
     case 'save':saveWorkout();break;
+    case 'mtstart':startMatch();break;
+    case 'mtback':if(!wzH.length){toast('Nothing to undo in this point');break}wz=JSON.parse(wzH.pop());render(true);break;
+    case 'mtdelpt':{const m=db.liveMatch;if(!m||!m.points.length){toast('No points yet');break}
+      if(askConfirm('Delete the last point and recalculate the score?')){m.points.pop();save();wz=wzNew();wzH=[];render(true)}break}
+    case 'mtend':{const m=db.liveMatch;if(!m)break;if(replay(m).done||confirm('End the match now and save it?'))endMatch();break}
+    case 'mtdiscard':if(askConfirm('Discard this match? Nothing will be saved.')){db.liveMatch=null;save();wz=null;render();window.scrollTo(0,0)}break;
+    case 'mtdelete':if(askConfirm('Delete this match?')){db.matches=db.matches.filter(x=>x.id!==d.id);save();render(true);toast('Deleted')}break;
     case 'msave':saveMed();break;
     case 'mcancel':mdraft=newMed();render();break;
     case 'medit':{const e=db.meditation.find(x=>x.id===d.id);if(!e)break;mdraft={id:e.id,date:e.date,minutes:String(e.minutes),type:e.type,before:e.before==null?null:e.before,after:e.after==null?null:e.after,notes:e.notes||''};render();window.scrollTo(0,0);break}
-    case 'mdel':if(confirm('Delete this session?')){db.meditation=db.meditation.filter(x=>x.id!==d.id);save();render(true);toast('Deleted')}break;
+    case 'mdel':if(askConfirm('Delete this session?')){db.meditation=db.meditation.filter(x=>x.id!==d.id);save();render(true);toast('Deleted')}break;
     case 'ssave':saveSleep();break;
     case 'scancel':sdraft=newSleep();render();break;
     case 'sedit':{const e=db.sleep.find(x=>x.id===d.id);if(!e)break;sdraft={id:e.id,date:e.date,bed:e.bed||'',wake:e.wake||'',hours:String(e.hours),quality:e.quality==null?null:e.quality,notes:e.notes||''};render();window.scrollTo(0,0);break}
-    case 'sdel':if(confirm('Delete this night?')){db.sleep=db.sleep.filter(x=>x.id!==d.id);save();render(true);toast('Deleted')}break;
+    case 'sdel':if(askConfirm('Delete this night?')){db.sleep=db.sleep.filter(x=>x.id!==d.id);save();render(true);toast('Deleted')}break;
     case 'cancel':draft=newDraft();render();break;
     case 'edit':{
       const w=db.workouts.find(x=>x.id===d.id);if(!w)break;
@@ -682,16 +1033,16 @@ document.addEventListener('click',e=>{
         exercises:w.exercises.map(e=>({name:e.name,sets:e.sets.map(s=>{const o=blank();SETKEYS.forEach(k=>{o[k]=s[k]==null?'':String(s[k])});return o})})),
         x:Object.fromEntries(Object.entries(w.x||{}).map(([k,v])=>[k,String(v)]))};
       detOpen=Object.keys(draft.x).length>0;view='log';render();window.scrollTo(0,0);break}
-    case 'del':if(confirm('Delete this workout?')){db.workouts=db.workouts.filter(x=>x.id!==d.id);save();render(true);toast('Deleted')}break;
+    case 'del':if(askConfirm('Delete this workout?')){db.workouts=db.workouts.filter(x=>x.id!==d.id);save();render(true);toast('Deleted')}break;
     case 'export':exportData();break;
     case 'rmcat':{
       if(CORE.includes(d.c)){toast('Core categories cannot be removed');break}
       if(db.categories.length<2){toast('Keep at least one category');break}
       if(db.workouts.some(w=>w.category===d.c)){toast('Category is used by saved workouts');break}
-      if(confirm('Remove category "'+d.c+'"?')){db.categories=db.categories.filter(c=>c!==d.c);delete db.library[d.c];delete db.catTypes[d.c];if(draft.category===d.c)draft.category=db.categories[0];if(filterCat===d.c)filterCat='All';save();render(true)}
+      if(askConfirm('Remove category "'+d.c+'"?')){db.categories=db.categories.filter(c=>c!==d.c);delete db.library[d.c];delete db.catTypes[d.c];if(draft.category===d.c)draft.category=db.categories[0];if(filterCat===d.c)filterCat='All';save();render(true)}
       break}
-    case 'rmlib':if(confirm('Remove "'+d.n+'" from saved exercises?')){db.library[d.c]=(db.library[d.c]||[]).filter(n=>n!==d.n);save();render(true)}break;
-    case 'delall':if(confirm('Delete ALL workouts, sleep, meditation and exercises? This cannot be undone.')&&confirm('Really sure?')){db=norm({workouts:[],library:{},categories:[...DEFCATS]});save();draft=newDraft();filterCat='All';render();toast('All data deleted')}break;
+    case 'rmlib':if(askConfirm('Remove "'+d.n+'" from saved exercises?')){db.library[d.c]=(db.library[d.c]||[]).filter(n=>n!==d.n);save();render(true)}break;
+    case 'delall':if(askConfirm('Delete ALL workouts, sleep, meditation, matches and exercises? This cannot be undone.')&&askConfirm('Really sure?')){db=norm({workouts:[],library:{},categories:[...DEFCATS]});wz=null;msetup=null;save();draft=newDraft();filterCat='All';render();toast('All data deleted')}break;
   }
 });
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='exnew'){e.preventDefault();addExercise(e.target.value)}});
@@ -699,6 +1050,12 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='exnew
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 if(navigator.storage&&navigator.storage.persist){navigator.storage.persist().catch(()=>{})}
 render();
+// Show the intro on every page load, then reveal the app.
+window.addEventListener('load',()=>{
+  const splash=document.getElementById('startup-splash');
+  if(!splash)return;
+  window.setTimeout(()=>splash.remove(),2900);
+});
 </script>
 </body>
 </html>
